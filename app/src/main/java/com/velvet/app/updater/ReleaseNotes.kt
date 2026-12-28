@@ -16,6 +16,16 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.6",
+            title = "Next, previous, seek and likes fixed",
+            items = listOf(
+                "Next and previous now change the song, in audio and video mode.",
+                "Tap or drag the seek bar to jump forward or backward, also while watching the video.",
+                "Fixed the heart liking a song twice: one tap likes it, the next tap removes the like.",
+                "The in-app update check now looks at this app's own GitHub releases.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.5",
             title = "Music videos in Now Playing",
             items = listOf(

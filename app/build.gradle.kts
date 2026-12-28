@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.5: play the song's music video in Now Playing (Audio / Video toggle).
-        versionCode = 23
-        versionName = "1.10.5"
+        // 1.10.6: next/previous and seek work; like toggle never likes twice.
+        versionCode = 24
+        versionName = "1.10.6"
     }
 
     signingConfigs {
