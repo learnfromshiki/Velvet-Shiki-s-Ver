@@ -16,6 +16,17 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.7",
+            title = "Smoother Audio / Video switching",
+            items = listOf(
+                "Switching from Video to Audio no longer stops the song and loads it again. " +
+                    "The video turns off and the song keeps playing.",
+                "Switching back to Video on the same song turns the video on in place, without " +
+                    "searching for the video again or loading the song again.",
+                "The first switch from Audio to Video now waits less before the video starts.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.6",
             title = "Next, previous, seek and likes fixed",
             items = listOf(

@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.6: next/previous and seek work; like toggle never likes twice.
-        versionCode = 24
-        versionName = "1.10.6"
+        // 1.10.7: audio/video switch no longer stops the song to load again.
+        versionCode = 25
+        versionName = "1.10.7"
     }
 
     signingConfigs {
