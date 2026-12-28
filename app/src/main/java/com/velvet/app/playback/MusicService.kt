@@ -211,13 +211,12 @@ class MusicService : MediaLibraryService() {
                             .add(videoCommand)
                             .build()
                     )
-                    // The Now Playing video panel hands its TextureView to the player through
-                    // this command; grant it explicitly so the surface is never refused.
-                    .setAvailablePlayerCommands(
-                        session.player.availableCommands.buildUpon()
-                            .add(Player.COMMAND_SET_VIDEO_SURFACE)
-                            .build()
-                    )
+                    // Do NOT restrict the player commands here. The default
+                    // (DEFAULT_PLAYER_COMMANDS, all commands) is intersected live with
+                    // the player's commands. A snapshot of player.availableCommands taken
+                    // at connect time misses the seek commands (no item loaded yet), so
+                    // next/previous and the seek bar silently did nothing. The video
+                    // surface command is already in ExoPlayer's permanent commands.
                     .build()
             }
 
@@ -495,9 +494,8 @@ class MusicService : MediaLibraryService() {
             durationMs = metadata.extras?.getLong(PlayerConnection.EXTRA_DURATION_MS, -1L)
                 ?.takeIf { it > 0 },
         )
-        val currentlyLiked = songId in likedIds
         statsScope.launch {
-            runCatching { container.libraryRepository.toggleLike(song, currentlyLiked) }
+            runCatching { container.libraryRepository.toggleLike(song) }
                 .onFailure { Log.w(TAG, "Notification like toggle failed: ${it.message}") }
         }
     }

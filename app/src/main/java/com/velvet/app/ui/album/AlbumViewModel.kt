@@ -99,9 +99,8 @@ class AlbumViewModel(
     }
 
     fun toggleLike(item: SongItem) {
-        val currentlyLiked = item.id in state.likedIds
         scope.launch {
-            runCatching { container.libraryRepository.toggleLike(item, currentlyLiked) }
+            runCatching { container.libraryRepository.toggleLike(item) }
         }
     }
 

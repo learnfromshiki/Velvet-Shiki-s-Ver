@@ -1,5 +1,6 @@
 package com.velvet.app.data
 
+import androidx.room.withTransaction
 import com.velvet.core.ItemKind
 import com.velvet.core.SongItem
 import com.velvet.core.classifiedKind
@@ -125,16 +126,23 @@ class LibraryRepository(private val database: VelvetDatabase) {
         database.playlistDao().move(playlistId, fromPosition, toPosition, System.currentTimeMillis())
     }
 
-    /** Toggle like state; returns the new liked state. The song is catalogued first (FK). */
-    suspend fun toggleLike(item: SongItem, currentlyLiked: Boolean): Boolean {
-        if (item.id.isBlank()) return currentlyLiked
-        return if (currentlyLiked) {
-            database.likeDao().unlike(item.id)
-            false
-        } else {
-            upsertSong(item)
-            database.likeDao().like(LikeEntity(item.id, System.currentTimeMillis()))
-            true
+    /**
+     * Toggle like state; returns the new liked state. The song is catalogued first (FK).
+     * The likes table is the source of truth, not a caller's UI snapshot: a fast second
+     * tap used to pass a stale "not liked" flag and like the song again instead of
+     * unliking it. Reading and writing in one transaction makes each tap flip the state.
+     */
+    suspend fun toggleLike(item: SongItem): Boolean {
+        if (item.id.isBlank()) return false
+        return database.withTransaction {
+            if (database.likeDao().isLiked(item.id)) {
+                database.likeDao().unlike(item.id)
+                false
+            } else {
+                upsertSong(item)
+                database.likeDao().like(LikeEntity(item.id, System.currentTimeMillis()))
+                true
+            }
         }
     }
 

@@ -166,11 +166,11 @@ class LibraryViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { runCatching { container.libraryRepository.createPlaylist(trimmed) } }
     }
 
-    /** Toggle a song's like; used by History rows. */
-    fun toggleLike(item: SongItem) {
-        val currentlyLiked = item.id in state.likedIds
+    /** Toggle a song's like; [onResult] gets the new liked state (true = liked). */
+    fun toggleLike(item: SongItem, onResult: ((Boolean) -> Unit)? = null) {
         viewModelScope.launch {
-            runCatching { container.libraryRepository.toggleLike(item, currentlyLiked) }
+            val nowLiked = runCatching { container.libraryRepository.toggleLike(item) }.getOrNull()
+            if (nowLiked != null) onResult?.invoke(nowLiked)
         }
     }
 

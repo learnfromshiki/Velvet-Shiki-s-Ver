@@ -399,6 +399,9 @@ interface LikeDao {
     @Query("SELECT * FROM likes")
     suspend fun all(): List<LikeEntity>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM likes WHERE songId = :songId)")
+    suspend fun isLiked(songId: String): Boolean
+
     @Query(
         """
         SELECT s.* FROM likes l JOIN songs s ON s.songId = l.songId

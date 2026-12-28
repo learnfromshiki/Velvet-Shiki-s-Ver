@@ -1122,12 +1122,12 @@ fun VelvetApp(container: AppContainer, connection: PlayerConnection, connectivit
                 onToggleLike = {
                     val item = connection.queueItems.getOrNull(connection.currentIndex)
                     if (item != null) {
-                        val wasLiked = item.id in libraryViewModel.state.likedIds
-                        libraryViewModel.toggleLike(item)
-                        showMessage(
-                            if (wasLiked) "Removed ${item.title} from Liked"
-                            else "Liked ${item.title}"
-                        )
+                        libraryViewModel.toggleLike(item) { nowLiked ->
+                            showMessage(
+                                if (nowLiked) "Liked ${item.title}"
+                                else "Removed ${item.title} from Liked"
+                            )
+                        }
                     }
                 },
             )
@@ -1149,12 +1149,12 @@ fun VelvetApp(container: AppContainer, connection: PlayerConnection, connectivit
                 onToggleLike = {
                     val item = connection.queueItems.getOrNull(connection.currentIndex)
                     if (item != null) {
-                        val wasLiked = item.id in libraryViewModel.state.likedIds
-                        libraryViewModel.toggleLike(item)
-                        showMessage(
-                            if (wasLiked) "Removed ${item.title} from Liked"
-                            else "Liked ${item.title}"
-                        )
+                        libraryViewModel.toggleLike(item) { nowLiked ->
+                            showMessage(
+                                if (nowLiked) "Liked ${item.title}"
+                                else "Removed ${item.title} from Liked"
+                            )
+                        }
                     }
                 },
                 onAddToPlaylist = {
