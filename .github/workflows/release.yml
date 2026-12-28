@@ -31,8 +31,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # If the signing secrets exist, build a signed release APK.
-      # If not, fall back to a debug APK so the workflow still gives a file.
+      # If the signing secrets exist, build a signed release APK with them.
+      # If not, use the stable signing key committed in signing/ (same signer on
+      # every build, so in-app updates install over the old app). If neither is
+      # there, fall back to a debug APK so the workflow still gives a file.
       - name: Prepare signing key
         id: signing
         run: |
@@ -45,6 +47,8 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          elif [ -f signing/upload.jks ] && [ -f signing/keystore.properties ]; then
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"

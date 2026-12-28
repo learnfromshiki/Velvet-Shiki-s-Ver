@@ -16,6 +16,18 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.8",
+            title = "Home shows songs again",
+            items = listOf(
+                "Fixed the almost empty Home screen. YouTube Music now gives Velvet only playlists " +
+                    "instead of songs. When that happens, Velvet opens the first playlists and " +
+                    "shows their songs on Home.",
+                "For you and Discover fill again with these songs.",
+                "Every release now uses one signing key, so a new update installs over the old " +
+                    "Velvet without uninstalling first.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.7",
             title = "Smoother Audio / Video switching",
             items = listOf(
