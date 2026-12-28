@@ -145,6 +145,14 @@ class UpdateManager(private val context: Context) {
         }
     }
 
+    /** True when the installed Velvet is already at [version] or newer. */
+    fun isVersionInstalled(version: String): Boolean {
+        val installed = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }.getOrNull() ?: return false
+        return !UpdateChecker.isNewer(version, installed.versionName.orEmpty())
+    }
+
     /** "Install unknown apps" allowed for Velvet? */
     fun canInstallPackages(): Boolean = context.packageManager.canRequestPackageInstalls()
 
@@ -162,7 +170,7 @@ class UpdateManager(private val context: Context) {
      * shows its confirmation dialog, then replaces the app in place (same signing key)
      * so all user data stays. The result comes back through [UpdateInstallReceiver].
      */
-    fun install(apk: File) {
+    suspend fun install(apk: File) = withContext(Dispatchers.IO) {
         if (!apk.isFile) error("The update file is missing.")
         if (!canInstallPackages()) {
             error("Allow \"Install unknown apps\" for Velvet to install the update.")

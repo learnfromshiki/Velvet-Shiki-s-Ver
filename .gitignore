@@ -6,7 +6,11 @@ build/
 app/build/
 innertube/build/
 local.properties
-signing/
+# Stable app signing key: committed on purpose so every release APK has the same
+# signer and in-app updates install over the old app without uninstalling it.
+signing/*
+!signing/upload.jks
+!signing/keystore.properties
 dist/
 captures/
 .externalNativeBuild/
