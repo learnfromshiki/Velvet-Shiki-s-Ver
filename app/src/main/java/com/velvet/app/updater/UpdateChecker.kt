@@ -22,8 +22,8 @@ data class UpdateInfo(
  * downloading and installing live in [UpdateManager].
  */
 object UpdateChecker {
-    const val REPO_OWNER = "plumbyte-dev"
-    const val REPO_NAME = "Velvet"
+    const val REPO_OWNER = "learnfromshiki"
+    const val REPO_NAME = "Velvet-Shiki-s-Ver"
     private const val API_URL = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
     private const val TRUSTED_DOWNLOAD_PREFIX = "https://github.com/$REPO_OWNER/$REPO_NAME/"
 

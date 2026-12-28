@@ -28,17 +28,17 @@ class UpdateCheckerTest {
             {
               "tag_name": "v1.3.0",
               "body": "Search fixes\nSeek bar rework",
-              "html_url": "https://github.com/plumbyte-dev/Velvet/releases/tag/v1.3.0",
+              "html_url": "https://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/tag/v1.3.0",
               "assets": [
                 {"name": "notes.txt", "browser_download_url": "https://example.com/notes.txt", "size": 10},
-                {"name": "Velvet-1.3.0.apk", "browser_download_url": "https://github.com/plumbyte-dev/Velvet/releases/download/v1.3.0/Velvet-1.3.0.apk", "size": 12345}
+                {"name": "Velvet-1.3.0.apk", "browser_download_url": "https://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/download/v1.3.0/Velvet-1.3.0.apk", "size": 12345}
               ]
             }
         """.trimIndent()
         val info = UpdateChecker.parseRelease(json, "1.2.0")
         assertNotNull(info)
         assertEquals("1.3.0", info.versionName)
-        assertEquals("https://github.com/plumbyte-dev/Velvet/releases/download/v1.3.0/Velvet-1.3.0.apk", info.apkUrl)
+        assertEquals("https://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/download/v1.3.0/Velvet-1.3.0.apk", info.apkUrl)
         assertEquals(12345L, info.apkSizeBytes)
         assertEquals("Search fixes\nSeek bar rework", info.notes)
     }
@@ -68,7 +68,7 @@ class UpdateCheckerTest {
             {"tag_name": "v1.4.0",
              "assets": [
                {"name": "Velvet-1.4.0.apk", "browser_download_url": "https://evil.example/Velvet-1.4.0.apk"},
-               {"name": "Velvet-1.4.0.apk", "browser_download_url": "http://github.com/plumbyte-dev/Velvet/releases/download/v1.4.0/Velvet-1.4.0.apk"},
+               {"name": "Velvet-1.4.0.apk", "browser_download_url": "http://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/download/v1.4.0/Velvet-1.4.0.apk"},
                {"name": "Velvet-1.4.0.apk", "browser_download_url": "https://github.com/someone-else/Velvet/releases/download/v1.4.0/Velvet-1.4.0.apk"}
              ]}
         """.trimIndent()
