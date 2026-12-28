@@ -16,21 +16,6 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
-            version = "1.10.8",
-            title = "Updates install over the old app",
-            items = listOf(
-                "Every Velvet build now has the same app signature. The update installs " +
-                    "over the old app and keeps your likes, playlists and downloads. You no " +
-                    "longer need to delete the app first.",
-                "Fixed the in-app update that stayed on \"Installing...\". The Update button " +
-                    "now comes back when the install is cancelled or fails, with a short message.",
-                "The update file is now written in the background, so the app does not freeze " +
-                    "while it prepares the install.",
-                "One-time step: uninstall the old Velvet once, then install this build from " +
-                    "GitHub. All updates after that install in the app without deleting anything.",
-            ),
-        ),
-        ReleaseNote(
             version = "1.10.7",
             title = "Smoother Audio / Video switching",
             items = listOf(

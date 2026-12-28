@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.8: stable signing key; in-app update no longer hangs on "Installing...".
-        versionCode = 26
-        versionName = "1.10.8"
+        // 1.10.7: audio/video switch no longer stops the song to load again.
+        versionCode = 25
+        versionName = "1.10.7"
     }
 
     signingConfigs {

@@ -60,7 +60,6 @@ fun UpdateDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var awaitingPermission by remember { mutableStateOf(false) }
     var installing by remember { mutableStateOf(false) }
-    var leftForInstaller by remember { mutableStateOf(false) }
     val installStatus by UpdateManager.installStatus.collectAsState()
     val busy = downloaded != null || installing
     val percent = if (total > 0) ((downloaded ?: 0L).toFloat() / total).coerceIn(0f, 1f) else 0f
@@ -94,60 +93,45 @@ fun UpdateDialog(
         val cached = updateManager.cachedApkIfNewer(info.versionName)
         if (cached != null) {
             installing = true
-            scope.launch {
-                runCatching { updateManager.install(cached) }
-                    .onFailure {
-                        installing = false
-                        error = it.message ?: "Couldn't open the installer."
-                    }
-            }
+            runCatching { updateManager.install(cached) }
+                .onFailure {
+                    installing = false
+                    error = it.message ?: "Couldn't open the installer."
+                }
             return
         }
         downloaded = 0L
         total = info.apkSizeBytes
         scope.launch {
-            val apk = runCatching {
+            runCatching {
                 updateManager.download(info) { got, all ->
                     downloaded = got
                     if (all > 0) total = all
                 }
-            }.getOrElse { e ->
+            }.onSuccess { apk ->
+                downloaded = null
+                installing = true
+                UpdateManager.clearInstallStatus()
+                runCatching { updateManager.install(apk) }
+                    .onFailure {
+                        installing = false
+                        error = it.message ?: "Couldn't open the installer."
+                    }
+            }.onFailure { e ->
                 downloaded = null
                 error = (e.message ?: "Download failed. Check your connection.") +
                     " Tap Update to continue from where it stopped."
-                return@launch
             }
-            downloaded = null
-            installing = true
-            UpdateManager.clearInstallStatus()
-            runCatching { updateManager.install(apk) }
-                .onFailure {
-                    installing = false
-                    error = it.message ?: "Couldn't open the installer."
-                }
         }
     }
 
     // Returning from "Install unknown apps" with permission granted: continue by itself.
-    // Returning from the system installer without the update: unlock the Update button
-    // instead of leaving it stuck on "Installing...".
-    DisposableEffect(lifecycleOwner, awaitingPermission, installing, leftForInstaller) {
+    DisposableEffect(lifecycleOwner, awaitingPermission) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE && installing) {
-                leftForInstaller = true
-            }
-            if (event == Lifecycle.Event.ON_RESUME) {
-                if (awaitingPermission && updateManager.canInstallPackages()) {
+            if (event == Lifecycle.Event.ON_RESUME && awaitingPermission) {
+                if (updateManager.canInstallPackages()) {
                     awaitingPermission = false
                     startUpdate()
-                } else if (installing && leftForInstaller) {
-                    leftForInstaller = false
-                    if (!updateManager.isVersionInstalled(info.versionName)) {
-                        installing = false
-                        if (error == null) {
-                            error = "The update was not installed. Tap Update to try again."
-                        }
-                    }
                 }
             }
         }
