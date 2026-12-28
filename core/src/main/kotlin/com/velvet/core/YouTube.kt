@@ -1,5 +1,8 @@
 package com.velvet.core
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import com.velvet.core.lyrics.LyricLine
@@ -61,9 +64,42 @@ class YouTube(private val innerTube: InnerTube = InnerTube()) {
         return parseSuggestions(innerTube.post(client, "music/get_search_suggestions", body))
     }
 
-    /** Home browse feed (WEB_REMIX, no browseId = home). Verified live in M3 capture. */
-    suspend fun browse(browseId: String? = null): List<SongItem> =
-        browseSections(browseId).flatMap { it.items }
+    /**
+     * Home browse feed (WEB_REMIX, no browseId = home). When the home feed has no playable
+     * song rows (guest feeds now carry playlist cards only), fill it from the songs of the
+     * first playlist cards so Home still shows songs.
+     */
+    suspend fun browse(browseId: String? = null): List<SongItem> {
+        val direct = browseSections(browseId).flatMap { it.items }
+        if (browseId != null) return direct
+        val songs = direct.filter { it.isRecommendableOn(Surface.HOME) && it.isPlayable }
+        if (songs.isNotEmpty()) return direct
+        val playlistIds = direct
+            .mapNotNull { it.browseId }
+            .filter { it.startsWith("VL") }
+            .distinct()
+            .take(HOME_PLAYLIST_FALLBACKS)
+        if (playlistIds.isEmpty()) return direct
+        val fromPlaylists = coroutineScope {
+            playlistIds.map { id ->
+                async {
+                    runCatching {
+                        browseSections(id).flatMap { it.items }
+                            .filter { it.isRecommendableOn(Surface.HOME) && it.isPlayable }
+                    }.getOrDefault(emptyList())
+                }
+            }.awaitAll()
+        }.flatten().distinctBy { it.id }.take(HOME_FALLBACK_SONGS)
+        return fromPlaylists.ifEmpty { direct }
+    }
+
+    private companion object {
+        /** Playlist cards opened when the home feed has no song rows. */
+        const val HOME_PLAYLIST_FALLBACKS = 2
+
+        /** Song cap for the fallback Home feed. */
+        const val HOME_FALLBACK_SONGS = 80
+    }
 
     /**
      * Browse a destination (home when [browseId] is null, else an artist/album/playlist page)
