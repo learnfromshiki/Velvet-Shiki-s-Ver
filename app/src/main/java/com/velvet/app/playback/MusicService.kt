@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
@@ -158,6 +159,15 @@ class MusicService : MediaLibraryService() {
         val exoPlayer = ExoPlayer.Builder(this)
             .setMediaSourceFactory(VideoMediaSourceFactory(audioMediaSourceFactory, videoMediaSourceFactory))
             .setRenderersFactory(renderersFactory)
+            // Start (or restart after a source switch) once ~1s of media is buffered instead
+            // of the 2.5s default. The audio->video switch has to load the video track, and
+            // a shorter start threshold keeps that pause short. The 50s maximum buffer and
+            // the 5s after-rebuffer threshold are unchanged.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(50_000, 50_000, 1_000, 5_000)
+                    .build()
+            )
             // Keep the CPU and Wi-Fi awake while playing, so music and song changes
             // keep working when the phone is locked and the screen is off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -512,15 +522,34 @@ class MusicService : MediaLibraryService() {
         applyVideoToCurrent()
     }
 
-    /** Video mode off: rebuild the queue back to plain audio items at the same position. */
+    /** Video mode off: turn the current song's video track off and stay on the same source. */
     private fun leaveVideoMode() {
         videoRequested = false
         videoApplyJob?.cancel()
         videoApplyJob = null
         val hadActive = videoEnabledSongId != null
         videoEnabledSongId = null
-        if (hadActive) rebuildQueueWithoutVideo()
+        val p = player
+        val currentItem = p?.currentMediaItem
+        val currentHasVideo =
+            currentItem?.mediaMetadata?.extras?.getBoolean(PlayerConnection.EXTRA_VIDEO_MODE, false) == true
+        if (p != null && currentHasVideo) {
+            // Keep the already loaded audio+video item playing and switch its video track
+            // off in place. Rebuilding the queue to the audio-only item stopped the player
+            // and buffered the song again (a pause with a loading spinner).
+            setVideoTrackEnabled(p, false)
+        } else if (hadActive) {
+            rebuildQueueWithoutVideo()
+        }
         VideoModeState.setOff()
+    }
+
+    /** Switch the current item's video track on or off in place (no queue rebuild). */
+    private fun setVideoTrackEnabled(p: Player, enabled: Boolean) {
+        val wanted = p.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !enabled)
+            .build()
+        if (wanted != p.trackSelectionParameters) p.trackSelectionParameters = wanted
     }
 
     private fun applyVideoToCurrent() {
@@ -531,8 +560,23 @@ class MusicService : MediaLibraryService() {
             ?: return
         val currentHasFlag =
             item.mediaMetadata.extras?.getBoolean(PlayerConnection.EXTRA_VIDEO_MODE, false) == true
-        if (videoRequested && videoEnabledSongId == songId && currentHasFlag) {
+        if (videoRequested && currentHasFlag) {
+            // The current item already carries the merged audio+video source (its video
+            // track was only switched off when the user chose audio). Turn the video track
+            // back on in place: no lookup, no queue rebuild, no re-buffer, audio keeps going.
+            videoEnabledSongId = songId
             VideoModeState.setActive(songId)
+            videoApplyJob?.cancel()
+            videoApplyJob = videoScope.launch {
+                VideoModeState.awaitSurface(SURFACE_WAIT_MS)
+                if (!videoRequested) return@launch
+                val live = player ?: return@launch
+                val nowItem = live.currentMediaItem ?: return@launch
+                val nowId = nowItem.mediaId.takeIf { it.isNotBlank() }
+                    ?: nowItem.localConfiguration?.uri?.toString()
+                if (nowId != songId) return@launch
+                setVideoTrackEnabled(live, true)
+            }
             return
         }
         val metadata = item.mediaMetadata
@@ -583,6 +627,8 @@ class MusicService : MediaLibraryService() {
                 applyVideoToCurrent()
                 return@launch
             }
+            // A previous switch to audio may have left the player's video track disabled.
+            setVideoTrackEnabled(live, true)
             val index = live.currentMediaItemIndex
             val position = live.currentPosition
             val wasPlaying = live.playWhenReady || live.isPlaying
