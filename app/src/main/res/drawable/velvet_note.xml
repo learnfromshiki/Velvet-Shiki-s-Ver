@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Velvet waveform mark (white): same geometry as the launcher icon. -->
+    <group>
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M26.7,35.1 V46.3" />
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M35.8,40.95 V56.65" />
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M44.9,49.55 V65.75" />
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M54,57.5 V73.7" />
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M63.1,49.55 V65.75" />
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M72.2,40.95 V56.65" />
+        <path android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:pathData="M81.3,35.1 V46.3" />
+    </group>
+</vector>

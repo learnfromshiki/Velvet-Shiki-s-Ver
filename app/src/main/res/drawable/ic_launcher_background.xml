@@ -1,0 +1,63 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Velvet icon background, matching the brand mark: deep plum with a soft
+         purple ambient glow in the middle and pink on the left, purple on the right. -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="0"
+                android:endX="54"
+                android:endY="108">
+                <item android:offset="0" android:color="#FF2D1438" />
+                <item android:offset="0.55" android:color="#FF13091A" />
+                <item android:offset="1" android:color="#FF0D0612" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Purple glow behind the waveform. -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="56"
+                android:gradientRadius="46">
+                <item android:offset="0" android:color="#E64A1D63" />
+                <item android:offset="0.55" android:color="#80301456" />
+                <item android:offset="1" android:color="#0013091A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Pink glow on the left (matches the left bars of the mark). -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="28"
+                android:centerY="46"
+                android:gradientRadius="34">
+                <item android:offset="0" android:color="#73EC3D86" />
+                <item android:offset="1" android:color="#00EC3D86" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Purple glow on the right. -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="80"
+                android:centerY="46"
+                android:gradientRadius="34">
+                <item android:offset="0" android:color="#66A43BC0" />
+                <item android:offset="1" android:color="#00A43BC0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

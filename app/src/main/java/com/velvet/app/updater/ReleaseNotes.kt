@@ -1,0 +1,202 @@
+package com.velvet.app.updater
+
+/** One shipped version's highlights, shown after updating and in Settings. */
+data class ReleaseNote(
+    val version: String,
+    val title: String,
+    val items: List<String>,
+)
+
+/**
+ * Bundled, offline release notes - one entry per shipped version, newest first.
+ * Keep it in sync with the versionName in app/build.gradle.kts: after an update
+ * the app shows the entry matching its own version once (see VelvetApp).
+ */
+object ReleaseNotes {
+
+    val entries: List<ReleaseNote> = listOf(
+        ReleaseNote(
+            version = "1.10.5",
+            title = "Music videos in Now Playing",
+            items = listOf(
+                "Now Playing has an Audio / Video switch under the top bar, like YouTube Music. " +
+                    "Tap Video to watch the song's music video; tap Audio to return to the artwork.",
+                "Most songs only have a still cover as their own video. Video mode now finds and " +
+                    "plays the song's official music video instead, and keeps the still cover when " +
+                    "there is no official video to find.",
+                "The video stays in video mode when the next song starts if it has a music video. " +
+                    "Songs without a video show a short message and keep playing as audio.",
+                "Closing the player or showing Lyrics stops the video and keeps the song playing " +
+                    "in the background.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.10.4",
+            title = "Search now finds the song, not only the artist",
+            items = listOf(
+                "Fixed search missing a song when its title is typed without spaces (for " +
+                    "example \"naparabang\"). Velvet now finds the exact song \"Na Para Bang\" " +
+                    "and shows it at the top of the results.",
+                "When YouTube Music only shows the artist card, Velvet checks the artist's " +
+                    "songs and brings the matching track into the search results.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.10.3",
+            title = "Your photo and playlist pictures",
+            items = listOf(
+                "Profile: tap your avatar or Upload photo to choose a profile photo from " +
+                    "your phone. It shows on Profile and on the top bar. Remove photo brings " +
+                    "back the letter avatar.",
+                "Playlists: tap Add picture on a playlist page (or in the playlist menu) to " +
+                    "choose a cover. The cover shows on the playlist page, in the playlist menu " +
+                    "and on the Playlist cards in Library.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.10.2",
+            title = "A new Library, same-genre picks, and the names behind Velvet",
+            items = listOf(
+                "Now Playing has a Suggested for you shelf: scroll down to see songs in the " +
+                    "same genre as the song you are playing. Tap one to play it.",
+                "New Library design: Your Library header, filter pills, Liked Songs and " +
+                    "Downloads cards, playlists, saved albums and artists - clean and premium.",
+                "Settings now shows the creators of Velvet: Shiki & Shiya.",
+                "Cleaner loading screen: the text under the progress bar is gone.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.10.1",
+            title = "Clear text and the true Velvet icon colours",
+            items = listOf(
+                "Fixed dark, hard-to-read text on the welcome screen, the music picker " +
+                    "and the identify-song overlay. Headings and artist names now show in clear white.",
+                "Artist search results in the picker now show each singer's name clearly.",
+                "The app icon now keeps the Velvet pink-to-purple colours on every phone, " +
+                    "instead of a single tinted colour, and matches the Velvet mark inside the app.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.10.0",
+            title = "Made for you from day one",
+            items = listOf(
+                "New welcome flow: tell Velvet your favorite genres and artists, and Home " +
+                    "fills with songs from your picks.",
+                "New search bar in the middle of the top bar - tap it to search, or tap the " +
+                    "mic to identify a song.",
+                "New profile page (avatar on the top left): your name, listening stats, top " +
+                    "artists, music picks, liked songs, playlists and downloads.",
+                "Edit your genres and artists any time in Profile > Your music picks > Edit.",
+                "Genres & moods on Home, and a new animated loading screen.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.9.4",
+            title = "Updates install in the app, playlists share by link",
+            items = listOf(
+                "Playlists now have Share playlist link: copy the link and paste it in Import " +
+                    "playlist on another phone. Every song and artist comes across.",
+                "App updates now install inside Velvet with the system installer. Your downloaded " +
+                    "music and favourite tracks stay after an update.",
+                "Fixed songs on an artist page sometimes not playing until the app was restarted.",
+                "Fixed lock screen controls losing the music when you change song.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.9.3",
+            title = "Your song stays your song",
+            items = listOf(
+                "Autoplay no longer plays the same song by another singer. After a song, " +
+                    "you hear more from the same artist first, then related artists.",
+                "Covers, karaoke, sped-up and slowed versions no longer enter autoplay or your " +
+                    "For you mix.",
+                "Security: other apps can no longer control playback, and the updater " +
+                    "downloads only from the Velvet GitHub release page over HTTPS.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.9.2",
+            title = "Music plays again, no video, Home is now Velvet",
+            items = listOf(
+                "Fixed songs failing to play and jumping to the next song: the app now checks " +
+                    "a stream works before playing it, and falls back to another stream or source when it does not.",
+                "Removed the Video button from Now Playing.",
+                "The Home tab is now called Velvet.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.9.0",
+            title = "Meet the artist, hear the real studio track",
+            items = listOf(
+                "New About the artist card: scroll down on Now Playing to see the artist photo, " +
+                    "monthly listeners, bio and a View artist button.",
+                "Playlist import now picks the studio recording instead of live or other versions " +
+                    "(for example Iris by Goo Goo Dolls).",
+                "Audio quality always uses the best stream available; switching from Low back to " +
+                    "Automatic no longer keeps the lower quality.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.8.1",
+            title = "Songs play to the end, imports keep every track",
+            items = listOf(
+                "Fixed songs stopping at the buffered grey line part-way through. " +
+                    "Songs now stream and seek to the end.",
+                "Playlist import no longer returns a song with the same title by the wrong artist.",
+                "Playlist import keeps every track, even when two songs share the same title, " +
+                    "and reads all credited artists from Spotify.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.8.0",
+            title = "Smoother updates and playlist import",
+            items = listOf(
+                "In-app updater: download size and percent, resumes stopped downloads, " +
+                    "and reuses an APK already downloaded.",
+                "Settings shows when an update check is running.",
+                "Playlist import matches the real studio track and artist instead of " +
+                    "slowed, sped-up or cover versions.",
+                "Autoplay keeps going at the end of a queue and stays in the same genre " +
+                    "when you play from a genre or mood page.",
+                "The queue number on Now Playing is gone.",
+                "The Light theme option is removed from Settings; System default and Dark remain.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.7.0",
+            title = "A fresh look",
+            items = listOf(
+                "New Home layout: Your mix hero card, round shortcuts, ranked For you list, " +
+                    "resume cards and playlist cards.",
+                "New Now Playing layout: title and actions on one row, left-aligned text, " +
+                    "purple play button and lyrics pill.",
+                "Purple accents across the app, with light and dark surfaces.",
+                "Theme setting in Settings > Appearance: System default, Light or Dark.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.6.0",
+            title = "Keep your library",
+            items = listOf(
+                "Backup and restore: choose a folder once and your likes, playlists, " +
+                    "history and settings come back after reinstalling.",
+                "Downloaded music is kept in the same folder and plays offline.",
+                "Backup and restore now live together in one place in Settings.",
+                "Small polish across the downloads list and restore flow.",
+            ),
+        ),
+        ReleaseNote(
+            version = "1.5.0",
+            title = "Denser Home, mix pages, saved albums",
+            items = listOf(
+                "Home redesigned: shortcut pager, For you grid, compact shelves, mood chips.",
+                "Your mix and Discover open as full pages.",
+                "Saved albums in Library and a grouped Settings screen.",
+                "Recommendations now learn from listening sessions, not just play counts.",
+            ),
+        ),
+    )
+
+    fun forVersion(version: String): ReleaseNote? =
+        entries.firstOrNull { it.version == version }
+}

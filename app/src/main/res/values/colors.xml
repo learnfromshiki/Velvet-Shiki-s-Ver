@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher icon background: dark plum with pink/purple glow (see drawable/ic_launcher_*.xml). -->
+    <!-- Window background behind the loading screen (same deep plum as the splash). -->
+    <color name="splash_background">#13091A</color>
+</resources>
