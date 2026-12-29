@@ -16,6 +16,18 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.9",
+            title = "The most popular song comes first in search",
+            items = listOf(
+                "When you search a song title, songs with that exact title now come first, " +
+                    "sorted by views or plays. The most watched song is on top.",
+                "An official music video with views now shows as a playable song. For example, " +
+                    "searching \"ako ang bagyo\" shows SHEAN's song first, not only the artist.",
+                "The artist row is no longer pinned on top when your words match a song title. " +
+                    "It still shows when you search an artist name.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.8",
             title = "Home shows songs again",
             items = listOf(

@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.8: Home fills with songs again when YouTube Music returns only playlists.
-        versionCode = 26
-        versionName = "1.10.8"
+        // 1.10.9: the most popular song of a search title comes first.
+        versionCode = 27
+        versionName = "1.10.9"
     }
 
     signingConfigs {
