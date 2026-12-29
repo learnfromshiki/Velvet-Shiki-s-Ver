@@ -16,6 +16,16 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.10",
+            title = "Search works again like 1.10.8",
+            items = listOf(
+                "The search changes from 1.10.9 are removed. Search results show the same way " +
+                    "as in 1.10.8 again, and the artist row shows on top for artist searches.",
+                "All fixes from 1.10.8 stay: Home shows songs again, and updates install over " +
+                    "the old Velvet without uninstalling.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.9",
             title = "The most popular song comes first in search",
             items = listOf(

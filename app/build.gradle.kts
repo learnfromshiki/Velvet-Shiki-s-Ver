@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.9: the most popular song of a search title comes first.
-        versionCode = 27
-        versionName = "1.10.9"
+        // 1.10.10: search goes back to how it worked in 1.10.8.
+        versionCode = 28
+        versionName = "1.10.10"
     }
 
     signingConfigs {
