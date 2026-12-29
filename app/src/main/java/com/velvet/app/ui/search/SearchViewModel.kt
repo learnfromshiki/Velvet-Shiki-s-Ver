@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.velvet.app.data.AppContainer
+import com.velvet.app.data.SongSearch
 import com.velvet.core.ItemKind
 import com.velvet.core.SearchFilter
 import com.velvet.core.SongItem
@@ -91,7 +92,9 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
             val tracks = all.filter { it.isPlayableSong }.take(6)
-            val artist = all.firstOrNull {
+            // A song title was typed: the matching song goes first, no artist row on top.
+            val titleMatch = SongSearch.hasTitleMatch(tracks, SongSearch.compactQuery(query))
+            val artist = if (titleMatch) null else all.firstOrNull {
                 it.classifiedKind == ItemKind.ARTIST && !it.browseId.isNullOrBlank()
             }
             state = state.copy(
