@@ -169,9 +169,9 @@ class AppContainer(private val appContext: Context) {
 
     private val keepPlayingKey = booleanPreferencesKey("keep_playing_after_close")
 
-    /** Keep the music running when the app is swiped from Recents (Settings toggle). */
+    /** Keep the music running when the app is swiped from Recents (Settings toggle). On by default. */
     suspend fun keepPlayingAfterClose(): Boolean =
-        appContext.dataStore.data.first()[keepPlayingKey] ?: false
+        appContext.dataStore.data.first()[keepPlayingKey] ?: true
 
     suspend fun setKeepPlayingAfterClose(value: Boolean) {
         appContext.dataStore.edit { it[keepPlayingKey] = value }

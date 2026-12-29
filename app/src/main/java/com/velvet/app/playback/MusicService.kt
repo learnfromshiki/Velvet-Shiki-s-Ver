@@ -292,7 +292,7 @@ class MusicService : MediaLibraryService() {
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
         statsScope.launch {
-            val keepPlaying = runCatching { container.keepPlayingAfterClose() }.getOrDefault(false)
+            val keepPlaying = runCatching { container.keepPlayingAfterClose() }.getOrDefault(true)
             if (!keepPlaying) {
                 withContext(Dispatchers.Main) {
                     player?.let {

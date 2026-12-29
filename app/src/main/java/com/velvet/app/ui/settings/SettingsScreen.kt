@@ -215,7 +215,7 @@ fun SettingsScreen(
         RowDivider()
         ToggleRow(
             title = "Keep playing after closing the app",
-            subtitle = "When off, swiping Velvet from recent apps stops the music",
+            subtitle = "On by default: swiping Velvet from recent apps keeps the music playing",
             checked = keepPlaying,
             onCheckedChange = {
                 keepPlaying = it
