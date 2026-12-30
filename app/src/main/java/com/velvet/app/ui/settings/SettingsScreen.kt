@@ -735,7 +735,7 @@ private fun formatBytes(bytes: Long): String = when {
 }
 
 private fun themeModeLabel(mode: ThemeMode): String = when (mode) {
-    ThemeMode.SYSTEM -> "System default - follows your phone"
+    ThemeMode.SYSTEM -> "System - follows your phone, lighter dark"
     ThemeMode.LIGHT -> "Light"
     ThemeMode.DARK -> "Dark"
 }
@@ -769,7 +769,7 @@ private fun ThemeCard(
                         when (mode) {
                             ThemeMode.DARK -> com.velvet.app.ui.theme.VelvetBrand.Plum
                             ThemeMode.LIGHT -> Color(0xFFFFF7FB)
-                            ThemeMode.SYSTEM -> com.velvet.app.ui.theme.VelvetBrand.Plum
+                            ThemeMode.SYSTEM -> Color(0xFF3D2749)
                         }
                     )
             )
@@ -779,7 +779,7 @@ private fun ThemeCard(
                         when (mode) {
                             ThemeMode.DARK -> com.velvet.app.ui.theme.VelvetBrand.NeonPink
                             ThemeMode.LIGHT -> com.velvet.app.ui.theme.VelvetBrand.Magenta
-                            ThemeMode.SYSTEM -> Color(0xFFFFF7FB)
+                            ThemeMode.SYSTEM -> com.velvet.app.ui.theme.VelvetBrand.PurpleLight
                         }
                     )
             )

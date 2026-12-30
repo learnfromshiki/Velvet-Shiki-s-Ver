@@ -87,6 +87,47 @@ private val VelvetDarkScheme = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
+/**
+ * System dark scheme: used when the phone is in dark mode and the app follows it.
+ * It is a lighter, softer plum than the DARK theme so the two choices look different.
+ */
+private val VelvetSystemDarkScheme = darkColorScheme(
+    primary = VelvetBrand.NeonPink,
+    onPrimary = Color(0xFF24060F),
+    primaryContainer = Color(0xFF6A2340),
+    onPrimaryContainer = Color(0xFFFFE3EE),
+    secondary = VelvetBrand.SoftPink,
+    onSecondary = Color(0xFF2A0A1A),
+    secondaryContainer = Color(0xFF5E2652),
+    onSecondaryContainer = Color(0xFFFFE3F2),
+    tertiary = VelvetBrand.PurpleLight,
+    onTertiary = Color(0xFF240B33),
+    tertiaryContainer = Color(0xFF5C2B78),
+    onTertiaryContainer = Color(0xFFF7EAFF),
+    background = Color(0xFF33203F),
+    onBackground = VelvetBrand.White,
+    surface = Color(0xFF3D2749),
+    onSurface = VelvetBrand.White,
+    surfaceVariant = Color(0xFF4A3157),
+    onSurfaceVariant = Color(0xFFE0D0E8),
+    surfaceContainerLowest = Color(0xFF2B1A36),
+    surfaceContainerLow = Color(0xFF362240),
+    surfaceContainer = Color(0xFF3D2749),
+    surfaceContainerHigh = Color(0xFF48305A),
+    surfaceContainerHighest = Color(0xFF523869),
+    surfaceBright = Color(0xFF5C4075),
+    surfaceDim = Color(0xFF362240),
+    outline = Color(0xFF8A6F9B),
+    outlineVariant = Color(0xFF5C4568),
+    inverseSurface = Color(0xFFF7ECFF),
+    inverseOnSurface = Color(0xFF3D2749),
+    inversePrimary = VelvetBrand.Magenta,
+    error = Color(0xFFFF8095),
+    onError = Color(0xFF2A0409),
+    errorContainer = Color(0xFF8F2637),
+    onErrorContainer = Color(0xFFFFDAD6),
+)
+
 private val VelvetLightScheme = lightColorScheme(
     primary = VelvetBrand.Magenta,
     onPrimary = Color.White,
@@ -148,9 +189,14 @@ private val VelvetTypography = Typography(
 @Composable
 fun VelvetTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    systemDark: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) VelvetDarkScheme else VelvetLightScheme
+    val colorScheme = when {
+        !darkTheme -> VelvetLightScheme
+        systemDark -> VelvetSystemDarkScheme
+        else -> VelvetDarkScheme
+    }
     MaterialTheme(
         colorScheme = colorScheme,
         typography = VelvetTypography,

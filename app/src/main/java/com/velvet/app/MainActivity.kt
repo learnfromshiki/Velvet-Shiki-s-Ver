@@ -63,7 +63,11 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !darkTheme
                 }
             }
-            VelvetTheme(darkTheme = darkTheme) {
+            // SYSTEM on a dark phone uses a lighter dark scheme, so it differs from DARK.
+            VelvetTheme(
+                darkTheme = darkTheme,
+                systemDark = themeMode == ThemeMode.SYSTEM && darkTheme,
+            ) {
                 // QA-33: one now-playing info for every SongRow (highlight + toggle).
                 CompositionLocalProvider(
                     LocalNowPlayingInfo provides NowPlayingInfo(
