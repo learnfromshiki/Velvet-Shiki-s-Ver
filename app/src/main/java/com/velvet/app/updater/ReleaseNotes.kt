@@ -16,6 +16,20 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.11",
+            title = "Clearer Home, playlists and theme",
+            items = listOf(
+                "Music keeps playing after you close the app by default. You can still change " +
+                    "this in Settings.",
+                "Home greeting has more space, so it no longer looks crowded.",
+                "Add to playlist now shows a check mark on playlists that already contain the " +
+                    "song. Tap a playlist to add or remove the song.",
+                "The theme picker in Settings now shows System, Light and Dark cards you can " +
+                    "see and tap. Light mode works again.",
+                "Tapping a downloaded song now opens the full player.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.10",
             title = "Search works again like 1.10.8",
             items = listOf(

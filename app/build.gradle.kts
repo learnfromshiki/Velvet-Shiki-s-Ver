@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.10: search goes back to how it worked in 1.10.8.
-        versionCode = 28
-        versionName = "1.10.10"
+        // 1.10.11: keep playing after close, Home spacing, playlist picks, theme picker, downloads open player.
+        versionCode = 29
+        versionName = "1.10.11"
     }
 
     signingConfigs {
