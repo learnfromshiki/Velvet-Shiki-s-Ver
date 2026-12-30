@@ -79,6 +79,7 @@ fun LibraryDetailPage(
     onBack: () -> Unit,
     onGoSearch: () -> Unit,
     onPlayItems: (List<SongItem>, Int) -> Unit,
+    onPlayAndOpen: (List<SongItem>, Int) -> Unit,
     onPlayNext: (SongItem) -> Unit,
     onAddToQueue: (SongItem) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
@@ -126,7 +127,7 @@ fun LibraryDetailPage(
                 LibraryPage.DOWNLOADS -> DownloadsPage(
                     state = state,
                     onGoSearch = onGoSearch,
-                    onPlayItems = onPlayItems,
+                    onPlayItems = onPlayAndOpen,
                     onRemove = { viewModel.removeDownload(it) },
                 )
                 LibraryPage.HISTORY -> HistoryPage(

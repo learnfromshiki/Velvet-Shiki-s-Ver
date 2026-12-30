@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by container.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
             val view = LocalView.current

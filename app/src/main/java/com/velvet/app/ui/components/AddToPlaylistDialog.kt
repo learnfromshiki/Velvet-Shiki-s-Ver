@@ -2,9 +2,17 @@ package com.velvet.app.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,8 +34,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * "Add to playlist" picker (A2): lists local playlists (tap adds the song, cataloguing it first),
- * or creates a new playlist and adds the song to it. Reports via [onAdded] for the floater.
+ * "Add to playlist" picker (A2): lists local playlists with a check mark on the
+ * ones that already hold the song (tap toggles add/remove), or creates a new
+ * playlist and adds the song to it. Reports via [onAdded] for the floater.
  */
 @Composable
 fun AddToPlaylistDialog(
@@ -38,11 +48,13 @@ fun AddToPlaylistDialog(
     val repo = container.libraryRepository
     val scope = rememberCoroutineScope()
     var playlists by remember { mutableStateOf<List<PlaylistWithCount>>(emptyList()) }
+    var contained by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         playlists = runCatching { repo.playlists.first() }.getOrDefault(emptyList())
+        contained = repo.playlistsContaining(song.id)
     }
 
     if (creating) {
@@ -92,27 +104,50 @@ fun AddToPlaylistDialog(
                     )
                 }
                 playlists.forEach { playlist ->
-                    Text(
-                        text = playlist.name,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    val has = playlist.id in contained
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                             .clickable {
                                 scope.launch {
-                                    repo.addToPlaylist(playlist.id, song)
-                                    onAdded("Added to ${playlist.name}")
-                                    onDismiss()
+                                    if (has) {
+                                        repo.removeFromPlaylist(playlist.id, song.id)
+                                        contained = contained - playlist.id
+                                        onAdded("Removed from ${playlist.name}")
+                                    } else {
+                                        repo.addToPlaylist(playlist.id, song)
+                                        contained = contained + playlist.id
+                                        onAdded("Added to ${playlist.name}")
+                                    }
                                 }
                             }
                             .padding(vertical = 12.dp),
-                    )
+                    ) {
+                        Text(
+                            text = playlist.name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = if (has) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (has) {
+                            Spacer(Modifier.width(8.dp))
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = "In this playlist",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
                 }
                 TextButton(onClick = { creating = true }) { Text("New playlist") }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Done") }
         },
     )
 }

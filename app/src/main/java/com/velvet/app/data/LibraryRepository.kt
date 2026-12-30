@@ -117,6 +117,10 @@ class LibraryRepository(private val database: VelvetDatabase) {
         database.playlistDao().touch(playlistId, now)
     }
 
+    /** Ids of the playlists that already contain [songId]. */
+    suspend fun playlistsContaining(songId: String): Set<Long> =
+        runCatching { database.playlistDao().playlistIdsWithSong(songId).toSet() }.getOrDefault(emptySet())
+
     suspend fun removeFromPlaylist(playlistId: Long, songId: String) {
         database.playlistDao().removeSong(playlistId, songId)
         database.playlistDao().touch(playlistId, System.currentTimeMillis())

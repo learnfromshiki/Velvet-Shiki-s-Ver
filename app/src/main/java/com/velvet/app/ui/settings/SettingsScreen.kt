@@ -1,7 +1,11 @@
 package com.velvet.app.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.Coil
@@ -51,6 +56,7 @@ import com.velvet.app.ui.components.BackButton
 import com.velvet.app.ui.components.ConfirmDialog
 import com.velvet.app.ui.components.VelvetMark
 import com.velvet.app.ui.components.screenInsets
+import com.velvet.app.ui.theme.ThemeMode
 import com.velvet.core.AudioQuality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -77,7 +83,6 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var themeMode by remember { mutableStateOf(com.velvet.app.ui.theme.ThemeMode.SYSTEM) }
-    var showThemeSheet by remember { mutableStateOf(false) }
     var quality by remember { mutableStateOf(AudioQuality.AUTO) }
     var cacheBytes by remember { mutableLongStateOf(-1L) }
     var keepPlaying by remember { mutableStateOf(false) }
@@ -98,9 +103,6 @@ fun SettingsScreen(
     var showClearHistory by remember { mutableStateOf(false) }
     var showDeleteMirror by remember { mutableStateOf(false) }
     var showQualitySheet by remember { mutableStateOf(false) }
-    val themeSheetState = androidx.compose.material3.rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
-    )
     val qualitySheetState = androidx.compose.material3.rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
@@ -198,12 +200,26 @@ fun SettingsScreen(
         ) {
 
         // ---- Appearance
+        // Three visible theme cards: Dark is one tap away and easy to spot,
+        // and the current choice stays highlighted.
         SectionLabel("Appearance")
-        NavRow(
-            title = "Theme",
-            subtitle = themeModeLabel(themeMode),
-            onClick = { showThemeSheet = true },
-        )
+        Text("Theme", style = MaterialTheme.typography.bodyLarge)
+        RowSubtitle("Current: ${themeModeLabel(themeMode)}")
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK).forEach { option ->
+                ThemeCard(
+                    mode = option,
+                    selected = themeMode == option,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        themeMode = option
+                        scope.launch { container.setThemeMode(option) }
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
 
         // ---- Playback
         SectionLabel("Playback")
@@ -300,36 +316,6 @@ fun SettingsScreen(
         InfoRow("Velvet - Your music, your way")
 
         Spacer(Modifier.height(96.dp))
-        }
-    }
-
-    if (showThemeSheet) {
-        androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { showThemeSheet = false },
-            sheetState = themeSheetState,
-        ) {
-            Column(
-                Modifier.fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
-            ) {
-                Text("Theme", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(8.dp))
-                listOf(
-                    com.velvet.app.ui.theme.ThemeMode.SYSTEM to "Follows your phone's dark mode",
-                    com.velvet.app.ui.theme.ThemeMode.DARK to "Dark purple-black background",
-                ).forEach { (option, description) ->
-                    OptionRow(
-                        title = themeModeOptionLabel(option),
-                        subtitle = description,
-                        selected = themeMode == option,
-                        onClick = {
-                            themeMode = option
-                            showThemeSheet = false
-                            scope.launch { container.setThemeMode(option) }
-                        },
-                    )
-                }
-            }
         }
     }
 
@@ -748,14 +734,79 @@ private fun formatBytes(bytes: Long): String = when {
     else -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
 }
 
-private fun themeModeOptionLabel(mode: com.velvet.app.ui.theme.ThemeMode): String = when (mode) {
-    com.velvet.app.ui.theme.ThemeMode.SYSTEM -> "System default"
-    com.velvet.app.ui.theme.ThemeMode.DARK -> "Dark"
+private fun themeModeLabel(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> "System default - follows your phone"
+    ThemeMode.LIGHT -> "Light"
+    ThemeMode.DARK -> "Dark"
 }
 
-private fun themeModeLabel(mode: com.velvet.app.ui.theme.ThemeMode): String = when (mode) {
-    com.velvet.app.ui.theme.ThemeMode.SYSTEM -> "System default - follows your phone"
-    com.velvet.app.ui.theme.ThemeMode.DARK -> "Dark"
+/** One visible theme choice: a small colour preview, the name and a check mark when active. */
+@Composable
+private fun ThemeCard(
+    mode: ThemeMode,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val border = if (selected) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.outlineVariant
+    androidx.compose.foundation.layout.Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(BorderStroke(if (selected) 2.dp else 1.dp, border), RoundedCornerShape(16.dp))
+            .clickable { onClick() }
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+    ) {
+        // Two-tone preview chip: dark plum + neon pink vs light pink + magenta.
+        Row(
+            modifier = Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)),
+        ) {
+            Box(
+                Modifier.weight(1f).fillMaxSize()
+                    .background(
+                        when (mode) {
+                            ThemeMode.DARK -> com.velvet.app.ui.theme.VelvetBrand.Plum
+                            ThemeMode.LIGHT -> Color(0xFFFFF7FB)
+                            ThemeMode.SYSTEM -> com.velvet.app.ui.theme.VelvetBrand.Plum
+                        }
+                    )
+            )
+            Box(
+                Modifier.weight(1f).fillMaxSize()
+                    .background(
+                        when (mode) {
+                            ThemeMode.DARK -> com.velvet.app.ui.theme.VelvetBrand.NeonPink
+                            ThemeMode.LIGHT -> com.velvet.app.ui.theme.VelvetBrand.Magenta
+                            ThemeMode.SYSTEM -> Color(0xFFFFF7FB)
+                        }
+                    )
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (selected) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = "Selected",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+            }
+            Text(
+                text = when (mode) {
+                    ThemeMode.SYSTEM -> "System"
+                    ThemeMode.LIGHT -> "Light"
+                    ThemeMode.DARK -> "Dark"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
 }
 
 private fun qualityLabel(quality: AudioQuality): String = when (quality) {

@@ -189,13 +189,11 @@ class AppContainer(private val appContext: Context) {
 
     private val themeModeKey = stringPreferencesKey("theme_mode")
 
-    /** Theme choice (Settings > Appearance > Theme): System default or Dark. */
+    /** Theme choice (Settings > Appearance > Theme): System default, Light or Dark. */
     val themeMode: kotlinx.coroutines.flow.Flow<com.velvet.app.ui.theme.ThemeMode> =
         appContext.dataStore.data.map { prefs ->
             val stored = prefs[themeModeKey] ?: "SYSTEM"
-            // The Light option was removed: anyone who picked it moves to Dark.
-            if (stored == "LIGHT") com.velvet.app.ui.theme.ThemeMode.DARK
-            else runCatching {
+            runCatching {
                 com.velvet.app.ui.theme.ThemeMode.valueOf(stored)
             }.getOrDefault(com.velvet.app.ui.theme.ThemeMode.SYSTEM)
         }

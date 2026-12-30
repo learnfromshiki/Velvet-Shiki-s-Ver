@@ -117,14 +117,17 @@ fun HomeScreen(
                 }
             }
             val firstName = state.profileName.trim().substringBefore(' ').ifBlank { null }
-            Spacer(Modifier.height(4.dp))
+            // Room to breathe under the header: the greeting used to sit tight
+            // against the search bar and looked crowded on small screens.
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = if (firstName != null) "$greeting, $firstName" else greeting,
                 style = MaterialTheme.typography.headlineSmall,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(bottom = 4.dp),
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(18.dp))
 
             if (state.loading && state.browseItems.isEmpty() && state.recentEvents.isEmpty()) {
                 LoadingState("Loading home...")

@@ -899,6 +899,7 @@ fun VelvetApp(container: AppContainer, connection: PlayerConnection, connectivit
                         onBack = { libraryPage = LibraryPage.MAIN },
                         onGoSearch = { searchOpen = true; searchExpanded = false },
                         onPlayItems = { items, index -> playItems(items, index, "Library") },
+                        onPlayAndOpen = { items, index -> playAndOpen(items, index, "Downloaded music") },
                         onPlayNext = { song ->
                             connection.playNext(song)
                             showMessage("Will play next: ${song.title}")

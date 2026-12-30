@@ -371,6 +371,10 @@ interface PlaylistDao {
     @Query("SELECT songId FROM playlist_songs WHERE playlistId = :playlistId ORDER BY position ASC")
     suspend fun songIdsInOrder(playlistId: Long): List<String>
 
+    /** Playlists that already contain the song (for the check marks in the picker). */
+    @Query("SELECT playlistId FROM playlist_songs WHERE songId = :songId")
+    suspend fun playlistIdsWithSong(songId: String): List<Long>
+
     /** Every playlist entry (weak taste signal: what the user deliberately keeps). */
     @Query("SELECT * FROM playlist_songs")
     suspend fun allEntries(): List<PlaylistSongEntity>

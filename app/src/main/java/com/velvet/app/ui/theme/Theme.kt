@@ -18,9 +18,10 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Theme choice stored in Settings (Appearance > Theme).
- * SYSTEM follows the phone's dark mode setting; DARK always uses the dark scheme.
+ * SYSTEM follows the phone's dark mode setting; LIGHT always uses the light scheme;
+ * DARK always uses the dark scheme.
  */
-enum class ThemeMode { SYSTEM, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /**
  * Velvet brand palette, taken from the app icon: deep plum backgrounds with a
