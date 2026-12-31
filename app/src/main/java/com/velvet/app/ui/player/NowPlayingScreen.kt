@@ -83,6 +83,7 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -655,23 +656,30 @@ private fun VideoPanel(
         }
     }
 
+    // Every music video fills the same 16:9 box and keeps its own aspect ratio by
+    // center-cropping (scaling up), so a 4:3 video is as big as a 16:9 one.
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
-        val availableWidth = maxWidth.value
-        val availableHeight = maxHeight.value
-        val videoModifier = if (availableHeight <= 0f || availableWidth / availableHeight > aspect) {
-            Modifier.height(maxHeight).aspectRatio(aspect)
-        } else {
-            Modifier.width(maxWidth).aspectRatio(aspect)
+        val boxAspect = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else 16f / 9f
+        var textureSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        LaunchedEffect(aspect, boxAspect, textureSize) {
+            val w = textureSize.width
+            val h = textureSize.height
+            if (w <= 0 || h <= 0 || aspect <= 0f || boxAspect <= 0f) return@LaunchedEffect
+            val scale = if (aspect > boxAspect) aspect / boxAspect else boxAspect / aspect
+            val matrix = android.graphics.Matrix()
+            matrix.setScale(scale, scale, w / 2f, h / 2f)
+            textureView.setTransform(matrix)
         }
         Box(
-            modifier = videoModifier
+            modifier = Modifier.fillMaxSize()
                 .shadow(24.dp, RoundedCornerShape(24.dp))
                 .clip(RoundedCornerShape(24.dp))
                 .background(Color.Black),
         ) {
             AndroidView(
                 factory = { textureView },
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize()
+                    .onSizeChanged { textureSize = it },
             )
         }
     }

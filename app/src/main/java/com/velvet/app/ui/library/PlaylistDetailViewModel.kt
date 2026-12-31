@@ -94,6 +94,10 @@ class PlaylistDetailViewModel(
         }
     }
 
+    fun add(song: SongItem) {
+        scope.launch { runCatching { container.libraryRepository.addToPlaylist(playlistId, song) } }
+    }
+
     fun remove(songId: String) {
         scope.launch { runCatching { container.libraryRepository.removeFromPlaylist(playlistId, songId) } }
     }

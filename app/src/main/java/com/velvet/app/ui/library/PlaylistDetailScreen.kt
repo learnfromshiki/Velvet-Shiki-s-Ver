@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,6 +112,7 @@ fun PlaylistDetailScreen(
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     val state = viewModel.state
     var showRename by remember { mutableStateOf(false) }
+    var showAddSongs by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -179,11 +182,19 @@ fun PlaylistDetailScreen(
                 Column(Modifier.padding(horizontal = 20.dp)) {
                     Spacer(Modifier.height(16.dp))
                     if (state.songs.isNotEmpty()) {
-                        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        ) {
                             Button(onClick = { onPlayItems(state.items, 0) }) {
                                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
                                 Text("Play")
+                            }
+                            OutlinedButton(onClick = { showAddSongs = true }) {
+                                Icon(Icons.Filled.Add, contentDescription = null)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Add songs")
                             }
                             OutlinedButton(
                                 onClick = { onPlayShuffled(state.items.shuffled()) },
@@ -215,7 +226,7 @@ fun PlaylistDetailScreen(
                         EmptyState(
                             message = "No songs yet.\nAdd songs from search, Home, or an artist page.",
                             actionLabel = "Find songs",
-                            onAction = onFindSongs,
+                            onAction = { showAddSongs = true },
                         )
                     }
                 }
@@ -357,7 +368,7 @@ fun PlaylistDetailScreen(
                     }
                 },
                 onEdit = { showMenu = false; showRename = true },
-                onAddSongs = { showMenu = false; onFindSongs() },
+                onAddSongs = { showMenu = false; showAddSongs = true },
                 onShare = {
                     showMenu = false
                     val playlistName = state.playlist?.name ?: "Playlist"
@@ -382,6 +393,16 @@ fun PlaylistDetailScreen(
                 onDelete = { showMenu = false; confirmDelete = true },
             )
         }
+    }
+
+    if (showAddSongs) {
+        AddSongsToPlaylistDialog(
+            container = container,
+            existingIds = state.songs.map { it.songId }.toSet(),
+            onAdd = { song -> viewModel.add(song) },
+            onRemove = { songId -> viewModel.remove(songId) },
+            onDismiss = { showAddSongs = false },
+        )
     }
 
     if (confirmDelete && state.playlist != null) {
