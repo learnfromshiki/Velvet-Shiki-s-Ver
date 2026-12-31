@@ -16,6 +16,18 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.14",
+            title = "Add songs from the playlist page",
+            items = listOf(
+                "Every music video now fills the same wide box. A smaller video is scaled up to " +
+                    "match the others.",
+                "The playlist page has a new Add songs button beside Play.",
+                "Add songs opens a picker with the search box on top. You can search songs or " +
+                    "pick from Liked Songs, Recently played and Downloads.",
+                "Tap the plus on a song to add it. Tap the check to remove it.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.13",
             title = "Saved in shows playlist pictures",
             items = listOf(
