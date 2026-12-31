@@ -69,6 +69,8 @@ class StreamResolver(
         val clientName: String?,
     )
 
+    private data class CachedOfficialVideo(val videoId: String, val checkedAtMs: Long)
+
     /** Resolve [songId] to a playable format or throw [IOException] with a plain-English reason. */
     suspend fun resolve(songId: String): ResolvedStream {
         val now = System.currentTimeMillis()
@@ -193,10 +195,16 @@ class StreamResolver(
     }
 
     /**
-     * Pick the video to play in Video mode for a song. When the song's own video is only a
-     * still cover (art track: ATV type or a square video), search for and prefer the song's
-     * official music video (both audio and video then come from that video). Falls back to the
-     * song's own video when no official video is found, so nothing that played before breaks.
+     * Pick the video to play in Video mode for a song, always the artist's own video.
+     *
+     * - A song whose video is already its Official Music Video (OMV) plays as is.
+     * - An art track (still cover) or a fan upload (UGC) is replaced by the artist's official
+     *   video when one is found. An art track may swap to the artist's official video of any
+     *   kind (also a lyric video); a real upload swaps only to an "Official Video".
+     * - Falls back to the song's own video when no official video is found, so nothing that
+     *   played before breaks.
+     * Both audio and video then come from the official video. The official-video choice is
+     * cached for a day, so a music video posted later is picked up without an app update.
      */
     suspend fun resolveMusicVideo(
         songId: String,
@@ -205,21 +213,34 @@ class StreamResolver(
         musicVideoType: String?,
     ): ResolvedVideo {
         val own = resolveVideo(songId)
-        if (!isArtTrack(musicVideoType, own.format) || title.isBlank() || artist.isBlank()) {
+        val alreadyOfficial = musicVideoType?.contains("OMV", ignoreCase = true) == true
+        if (alreadyOfficial || title.isBlank() || artist.isBlank()) {
             return own.copy(sourceId = songId)
         }
-        val officialId = officialVideoCache[songId] ?: runCatching {
+        val artTrack = isArtTrack(musicVideoType, own.format)
+        val officialId = cachedOfficialVideo(songId) ?: runCatching {
             pickOfficialMusicVideo(
                 songTitle = title,
                 songArtist = artist,
                 candidates = youTube.videoSearch("$title $artist"),
                 excludeId = songId,
+                requireOfficialWording = !artTrack,
             )?.id
-        }.getOrNull()?.also { officialVideoCache[songId] = it }
+        }.getOrNull()?.also {
+            officialVideoCache[songId] = CachedOfficialVideo(it, System.currentTimeMillis())
+        }
         if (officialId == null) return own.copy(sourceId = songId)
         val official = runCatching { resolveVideo(officialId) }.getOrNull()
             ?: return own.copy(sourceId = songId)
         return official.copy(sourceId = officialId)
+    }
+
+    /** The official video found for [songId] within the last day, else null (search again). */
+    private fun cachedOfficialVideo(songId: String): String? {
+        val cached = officialVideoCache[songId] ?: return null
+        if (System.currentTimeMillis() - cached.checkedAtMs < OFFICIAL_VIDEO_TTL_MS) return cached.videoId
+        officialVideoCache.remove(songId)
+        return null
     }
 
     /** True when a song's own video is a still cover image (art track), not a real music video. */
@@ -253,8 +274,11 @@ class StreamResolver(
         /** Resolved video-only tracks, keyed by songId (kept apart from the audio cache). */
         private val videoCache = java.util.concurrent.ConcurrentHashMap<String, CachedVideo>()
 
-        /** Song id -> official music video id found for it (art track songs only). */
-        private val officialVideoCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+        /** Song id -> official music video found for it (art track or fan upload songs). */
+        private val officialVideoCache = java.util.concurrent.ConcurrentHashMap<String, CachedOfficialVideo>()
+
+        /** How long a found official video is trusted before the search runs again (1 day). */
+        private const val OFFICIAL_VIDEO_TTL_MS = 24 * 60 * 60 * 1000L
 
         /**
          * The picked video track first (see [pickVideoFormat]), then the remaining playable

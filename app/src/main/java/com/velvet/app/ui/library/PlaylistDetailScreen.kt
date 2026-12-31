@@ -399,6 +399,7 @@ fun PlaylistDetailScreen(
         AddSongsToPlaylistDialog(
             container = container,
             existingIds = state.songs.map { it.songId }.toSet(),
+            playlistSongs = state.items,
             onAdd = { song -> viewModel.add(song) },
             onRemove = { songId -> viewModel.remove(songId) },
             onDismiss = { showAddSongs = false },

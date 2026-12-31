@@ -67,11 +67,14 @@ private enum class AddSongsSource(val label: String) {
 /**
  * Full-screen "Add to this playlist" picker: search box on top, source pills, and
  * song rows with a plus (add) or clear (remove) button. Taps edit the playlist at once.
+ * The Songs tab opens with suggestions built from the playlist's own songs (same genre and
+ * artists) instead of an empty screen.
  */
 @Composable
 fun AddSongsToPlaylistDialog(
     container: AppContainer,
     existingIds: Set<String>,
+    playlistSongs: List<SongItem> = emptyList(),
     onAdd: (SongItem) -> Unit,
     onRemove: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -81,6 +84,16 @@ fun AddSongsToPlaylistDialog(
     var results by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searchFailed by remember { mutableStateOf(false) }
+    // Suggestions for the Songs tab while the search box is empty.
+    val seeds = remember { playlistSongs.filter { it.isPlayableSong }.distinctBy { it.id } }
+    var suggestions by remember { mutableStateOf<List<SongItem>>(emptyList()) }
+    var loadingSuggestions by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        loadingSuggestions = true
+        suggestions = suggestForPlaylist(container, seeds)
+        loadingSuggestions = false
+    }
 
     val liked by remember { container.libraryRepository.likedSongs }
         .collectAsState(initial = emptyList())
@@ -179,38 +192,102 @@ fun AddSongsToPlaylistDialog(
                         )
                     }
                 }
-                if (source == AddSongsSource.SONGS && query.isBlank()) {
-                    AddSongsHint("Search a song above to add it to this playlist.")
-                } else if (searching) {
+                val showingSuggestions = source == AddSongsSource.SONGS && query.isBlank()
+                if (showingSuggestions && loadingSuggestions) {
+                    AddSongsHint("Finding songs for this playlist...")
+                } else if (!showingSuggestions && searching) {
                     AddSongsHint("Searching...")
-                } else if (searchFailed) {
+                } else if (!showingSuggestions && searchFailed) {
                     AddSongsHint("Search failed. Check your connection and try again.")
-                } else if (songs.isEmpty()) {
-                    AddSongsHint(
-                        when (source) {
-                            AddSongsSource.SONGS -> "No songs found."
-                            AddSongsSource.LIKED -> "No liked songs yet."
-                            AddSongsSource.RECENT -> "No recently played songs yet."
-                            AddSongsSource.DOWNLOADS -> "No downloaded songs yet."
-                        }
-                    )
                 } else {
-                    LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        items(songs, key = { it.id }) { song ->
-                            val added = song.id in existingIds
-                            AddSongRow(
-                                song = song,
-                                added = added,
-                                onClick = {
-                                    if (added) onRemove(song.id) else onAdd(song)
-                                },
+                    val list = if (showingSuggestions) suggestions else songs
+                    if (list.isEmpty()) {
+                        AddSongsHint(
+                            when (source) {
+                                AddSongsSource.SONGS -> if (showingSuggestions) {
+                                    "Search a song above to add it to this playlist."
+                                } else {
+                                    "No songs found."
+                                }
+                                AddSongsSource.LIKED -> "No liked songs yet."
+                                AddSongsSource.RECENT -> "No recently played songs yet."
+                                AddSongsSource.DOWNLOADS -> "No downloaded songs yet."
+                            }
+                        )
+                    } else {
+                        if (showingSuggestions) {
+                            Text(
+                                text = if (seeds.isEmpty()) "Suggested songs" else "Suggested for this playlist",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
                             )
+                        }
+                        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                            items(list, key = { it.id }) { song ->
+                                val added = song.id in existingIds
+                                AddSongRow(
+                                    song = song,
+                                    added = added,
+                                    onClick = {
+                                        if (added) onRemove(song.id) else onAdd(song)
+                                    },
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * Songs to suggest for a playlist, based on what the playlist already holds.
+ *
+ * YouTube Music's radio ("next") around a playlist song returns tracks of the same genre
+ * and style, so the first songs of the playlist seed it. Then come more songs from the
+ * artist that appears most in the playlist. An empty playlist falls back to the Home feed.
+ * Songs already in the playlist are kept out of the suggestions.
+ */
+private suspend fun suggestForPlaylist(
+    container: AppContainer,
+    seeds: List<SongItem>,
+    limit: Int = 25,
+): List<SongItem> {
+    val out = LinkedHashMap<String, SongItem>()
+    if (seeds.isEmpty()) {
+        runCatching { container.youTube.browse() }
+            .getOrDefault(emptyList())
+            .filter { it.isPlayable }
+            .forEach { out.putIfAbsent(it.id, it) }
+        return out.values.take(limit)
+    }
+    for (seed in seeds.take(2)) {
+        runCatching { container.youTube.next(seed.id).items }
+            .getOrDefault(emptyList())
+            .filter { it.isPlayable }
+            .forEach { out.putIfAbsent(it.id, it) }
+        if (out.size >= limit) break
+    }
+    if (out.size < limit) {
+        val topArtist = seeds
+            .map { it.artist.trim() }
+            .filter { it.isNotEmpty() }
+            .groupingBy { it.lowercase() }
+            .eachCount()
+            .entries
+            .maxByOrNull { it.value }
+            ?.key
+        if (topArtist != null) {
+            runCatching { container.songSearch.search(topArtist) }
+                .getOrDefault(emptyList())
+                .filter { it.isPlayableSong }
+                .forEach { out.putIfAbsent(it.id, it) }
+        }
+    }
+    val existing = seeds.map { it.id }.toSet()
+    return out.values.filter { it.id !in existing }.take(limit)
 }
 
 /** One source pill (Songs, Liked Songs, ...). */

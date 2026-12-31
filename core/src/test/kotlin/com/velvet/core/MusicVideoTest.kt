@@ -25,6 +25,28 @@ class MusicVideoTest {
         assertEquals("JGwWNGJdvx8", pick("Shape of You", "Ed Sheeran", rows))
     }
 
+    @Test fun `a fan upload is swapped only for an explicitly official video`() {
+        val rows = listOf(
+            VideoCandidate("fanupload123", "Ako ang bagyo by: shean", "ROWELX-N"),
+            VideoCandidate("dJRd8dms_rM", "ako ang bagyo (unofficial video)", "shean"),
+            VideoCandidate("OzKMtW1P0QE", "SHEAN - ako ang bagyo (Official Video)", "shean"),
+        )
+        val picked = pickOfficialMusicVideo(
+            "ako ang bagyo", "SHEAN", rows, excludeId = "fanupload123", requireOfficialWording = true,
+        )
+        assertEquals("OzKMtW1P0QE", picked?.id)
+        // Without an official upload the fan video stays in place (no swap to a lyric video).
+        val lyricOnly = listOf(
+            VideoCandidate("dJRd8dms_rM", "ako ang bagyo (unofficial video)", "shean"),
+            VideoCandidate("sojP0N8vkQ4", "ako ang bagyo - SHEAN [Official Lyric Video]", "shean"),
+        )
+        assertNull(
+            pickOfficialMusicVideo(
+                "ako ang bagyo", "SHEAN", lyricOnly, excludeId = "fanupload123", requireOfficialWording = true,
+            )
+        )
+    }
+
     @Test fun `picks the artist's official video for a local artist`() {
         val rows = listOf(
             VideoCandidate("dJRd8dms_rM", "SHEAN - ako ang bagyo (unofficial video)", "shean"),

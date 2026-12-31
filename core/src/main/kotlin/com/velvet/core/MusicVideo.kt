@@ -53,12 +53,17 @@ fun normalizeVideoText(text: String): String =
  * clean title (artist name removed) that equals the song title win. Live takes and lyric
  * videos lose points, so they win only when no official music video is found.
  * Returns null when no row is good enough, so the caller keeps the song's own video.
+ *
+ * When [requireOfficialWording] is true, a row counts only if its title says "Official
+ * Video" or "Official Music Video". Video mode uses that to swap a real (fan) upload for
+ * the artist's official video without ever downgrading it to a lyric or live video.
  */
 fun pickOfficialMusicVideo(
     songTitle: String,
     songArtist: String,
     candidates: List<VideoCandidate>,
     excludeId: String = "",
+    requireOfficialWording: Boolean = false,
 ): VideoCandidate? {
     if (isVariantTitle(songTitle)) return null
     val wantTitle = normalizeVideoText(songTitle)
@@ -67,11 +72,16 @@ fun pickOfficialMusicVideo(
     val artistTokens = wantArtist.split(' ').filter { it.isNotEmpty() }.toSet()
     return candidates.asSequence()
         .filter { it.id.isNotBlank() && it.id != excludeId }
+        .filter { !requireOfficialWording || hasOfficialVideoWording(it.title.lowercase()) }
         .mapNotNull { candidate -> scoreCandidate(candidate, wantTitle, wantArtist, artistTokens)?.let { candidate to it } }
         .filter { it.second >= MIN_SCORE }
         .maxByOrNull { it.second }
         ?.first
 }
+
+/** True when a lowercase title says "Official Video" or "Official Music Video". */
+private fun hasOfficialVideoWording(lowerTitle: String): Boolean =
+    lowerTitle.containsPhrase("official music video") || lowerTitle.containsPhrase("official video")
 
 private fun scoreCandidate(
     candidate: VideoCandidate,

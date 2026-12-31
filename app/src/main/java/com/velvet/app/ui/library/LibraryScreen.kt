@@ -757,8 +757,10 @@ private fun LibraryEmptyCard(
 /** First tile of the playlists row: a "+" tile. */
 @Composable
 private fun CreatePlaylistTile(onClick: () -> Unit) {
+    // No clip on the whole column: clipping the rounded card also cut the first letter of
+    // the caption lines below it.
     Column(
-        modifier = Modifier.width(136.dp).clip(RoundedCornerShape(18.dp)).clickable { onClick() },
+        modifier = Modifier.width(136.dp).clickable { onClick() },
     ) {
         Box(
             modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp))
@@ -814,7 +816,9 @@ internal fun PlaylistCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Column(modifier = modifier.clip(RoundedCornerShape(18.dp)).clickable { onClick() }) {
+    // Clip only the artwork box: clipping the whole column cut the first letter/digit of
+    // the playlist caption lines under it.
+    Column(modifier = modifier.clickable { onClick() }) {
         Box(
             modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
