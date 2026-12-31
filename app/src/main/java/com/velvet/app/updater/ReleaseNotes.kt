@@ -16,6 +16,21 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.15",
+            title = "Official videos and playlist suggestions",
+            items = listOf(
+                "Add songs now suggests songs for the playlist from its own songs. The " +
+                    "suggestions match the genre and artists already in the playlist.",
+                "Music videos now come from the artist. A fan upload or a still-cover song is " +
+                    "replaced by the artist's official video when one exists.",
+                "Velvet looks for a new official video again after one day. A music video " +
+                    "posted later is picked up without an app update.",
+                "Fixed the first letter and digit cut on the playlist cards in Library.",
+                "The update check now still works when GitHub's API is busy, and says so " +
+                    "when the check fails.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.14",
             title = "Add songs from the playlist page",
             items = listOf(

@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.14: Same video size, Add songs button on playlists.
-        versionCode = 32
-        versionName = "1.10.14"
+        // 1.10.15: Playlist suggestions, official artist videos, update check fix.
+        versionCode = 33
+        versionName = "1.10.15"
     }
 
     signingConfigs {
