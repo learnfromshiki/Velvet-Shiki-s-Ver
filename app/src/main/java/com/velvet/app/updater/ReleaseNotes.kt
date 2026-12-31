@@ -16,6 +16,19 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.16",
+            title = "Real videos, full frame, music-only sound",
+            items = listOf(
+                "Video mode now picks the real official music video for every song, not a still " +
+                    "cover, lyric video or fan upload.",
+                "The whole video frame now shows in the player. The picture is no longer zoomed " +
+                    "or cropped.",
+                "Video mode plays the song's own sound over the video. Talking and other " +
+                    "sounds from the video are not heard.",
+                "The playlist page has a new Download button beside Play and Add songs.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.15",
             title = "Official videos and playlist suggestions",
             items = listOf(

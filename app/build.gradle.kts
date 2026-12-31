@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.15: Playlist suggestions, official artist videos, update check fix.
-        versionCode = 33
-        versionName = "1.10.15"
+        // 1.10.16: Real official videos, full video frame, music-only audio, download button.
+        versionCode = 34
+        versionName = "1.10.16"
     }
 
     signingConfigs {
