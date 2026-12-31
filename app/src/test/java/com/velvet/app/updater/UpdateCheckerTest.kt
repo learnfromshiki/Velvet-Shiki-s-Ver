@@ -79,4 +79,24 @@ class UpdateCheckerTest {
     fun malformedJsonIsIgnored() {
         assertNull(UpdateChecker.parseRelease("not json", "1.2.0"))
     }
+
+    @Test
+    fun parsesLatestPageRedirect() {
+        val info = UpdateChecker.parseRedirect(
+            "https://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/tag/v1.10.14",
+            "1.10.13",
+        )
+        assertNotNull(info)
+        assertEquals("1.10.14", info.versionName)
+        assertEquals(
+            "https://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/download/v1.10.14/Velvet-1.10.14.apk",
+            info.apkUrl,
+        )
+        assertNull(UpdateChecker.parseRedirect(
+            "https://github.com/learnfromshiki/Velvet-Shiki-s-Ver/releases/tag/v1.10.14",
+            "1.10.14",
+        ))
+        assertNull(UpdateChecker.parseRedirect(null, "1.10.13"))
+        assertNull(UpdateChecker.parseRedirect("https://example.com/", "1.10.13"))
+    }
 }

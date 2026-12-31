@@ -2,6 +2,7 @@ package com.velvet.app.updater
 
 import com.velvet.app.BuildConfig
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -25,6 +26,7 @@ object UpdateChecker {
     const val REPO_OWNER = "learnfromshiki"
     const val REPO_NAME = "Velvet-Shiki-s-Ver"
     private const val API_URL = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
+    private const val LATEST_PAGE_URL = "https://github.com/$REPO_OWNER/$REPO_NAME/releases/latest"
     private const val TRUSTED_DOWNLOAD_PREFIX = "https://github.com/$REPO_OWNER/$REPO_NAME/"
 
     /**
@@ -35,8 +37,21 @@ object UpdateChecker {
     fun isTrustedApkUrl(url: String): Boolean =
         url.startsWith(TRUSTED_DOWNLOAD_PREFIX) && url.endsWith(".apk", ignoreCase = true)
 
-    /** The newest release when it is newer than [currentVersion], else null. Blocking: call on IO. */
+    /**
+     * The newest release when it is newer than [currentVersion], else null.
+     * Throws when GitHub cannot be reached or refuses the request (no internet,
+     * rate limit), so the caller can tell "no update" from "check failed".
+     * Blocking: call on IO.
+     */
     fun check(currentVersion: String = BuildConfig.VERSION_NAME): UpdateInfo? {
+        val fromApi = runCatching { checkApi(currentVersion) }
+        if (fromApi.isSuccess) return fromApi.getOrNull()
+        // The GitHub API allows only 60 calls an hour for each IP address, and many
+        // phones share one. Fall back to the public releases page, which has no limit.
+        return checkLatestPage(currentVersion) ?: throw (fromApi.exceptionOrNull() ?: IOException("Update check failed"))
+    }
+
+    private fun checkApi(currentVersion: String): UpdateInfo? {
         val connection = (URL(API_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 15_000
@@ -44,12 +59,47 @@ object UpdateChecker {
             setRequestProperty("User-Agent", "Velvet/$currentVersion")
         }
         try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            val code = connection.responseCode
+            if (code != HttpURLConnection.HTTP_OK) throw IOException("GitHub API returned HTTP $code")
             val json = connection.inputStream.bufferedReader().use { it.readText() }
             return parseRelease(json, currentVersion)
         } finally {
             connection.disconnect()
         }
+    }
+
+    /** Backup check: the /releases/latest page redirects to /releases/tag/vX.Y.Z. */
+    private fun checkLatestPage(currentVersion: String): UpdateInfo? {
+        val connection = (URL(LATEST_PAGE_URL).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", "Velvet/$currentVersion")
+        }
+        try {
+            val code = connection.responseCode
+            if (code !in 300..399) return null
+            return parseRedirect(connection.getHeaderField("Location"), currentVersion)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** Pure parser for the releases/latest redirect: Location header -> [UpdateInfo] or null. */
+    fun parseRedirect(location: String?, currentVersion: String): UpdateInfo? {
+        val tag = location.orEmpty().substringAfter("/releases/tag/", "")
+            .substringBefore('?').substringBefore('#').trim()
+        val version = tag.removePrefix("v").removePrefix("V")
+        if (version.isBlank() || !isNewer(version, currentVersion)) return null
+        val apkUrl = "https://github.com/$REPO_OWNER/$REPO_NAME/releases/download/$tag/Velvet-$version.apk"
+        if (!isTrustedApkUrl(apkUrl)) return null
+        return UpdateInfo(
+            versionName = version,
+            notes = "",
+            apkUrl = apkUrl,
+            apkSizeBytes = 0L,
+            releaseUrl = "https://github.com/$REPO_OWNER/$REPO_NAME/releases/tag/$tag",
+        )
     }
 
     /** Pure parser, unit-testable: latest-release JSON -> [UpdateInfo] or null when not newer. */

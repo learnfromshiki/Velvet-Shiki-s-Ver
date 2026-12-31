@@ -373,14 +373,21 @@ fun VelvetApp(container: AppContainer, connection: PlayerConnection, connectivit
             if (!manual && !container.checkUpdatesAtLaunch()) return@launch
             if (!manual && !container.shouldCheckForUpdates()) return@launch
             if (manual) checkingUpdate = true
-            val info = try {
+            val result = try {
                 withContext(Dispatchers.IO) {
-                    runCatching { UpdateChecker.check() }.getOrNull()
+                    runCatching { UpdateChecker.check() }
                 }
             } finally {
                 if (manual) checkingUpdate = false
             }
+            // Only "no newer release" means up to date. A failed check (offline,
+            // GitHub rate limit) must say so instead of claiming the app is current.
+            if (result.isFailure) {
+                if (manual) showFloater("Could not check for updates. Check your internet and try again.", isError = true)
+                return@launch
+            }
             container.markUpdateChecked()
+            val info = result.getOrNull()
             val dismissed = container.dismissedUpdateVersion()
             when {
                 info == null -> if (manual) showFloater("You're on the latest version")
