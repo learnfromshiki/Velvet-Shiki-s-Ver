@@ -16,6 +16,20 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.13",
+            title = "Saved in shows playlist pictures",
+            items = listOf(
+                "The Saved in sheet now shows a picture for every playlist. Your own cover shows " +
+                    "first. Other playlists show a cover made from their songs.",
+                "Tap the picture of a playlist to set or change its cover.",
+                "The sheet has a Find playlist search box and a New playlist row, like YouTube " +
+                    "Music.",
+                "Liked Songs shows in the sheet with a heart cover. Tap it to like or unlike the " +
+                    "song.",
+                "A new playlist shows in the sheet at once with its picture and a check mark.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.12",
             title = "System and Dark look different now",
             items = listOf(

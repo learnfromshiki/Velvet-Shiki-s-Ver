@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.12: System dark theme is lighter, so it differs from Dark.
-        versionCode = 30
-        versionName = "1.10.12"
+        // 1.10.13: Saved in sheet with playlist pictures.
+        versionCode = 31
+        versionName = "1.10.13"
     }
 
     signingConfigs {
