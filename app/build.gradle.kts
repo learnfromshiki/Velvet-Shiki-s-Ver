@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.11: keep playing after close, Home spacing, playlist picks, theme picker, downloads open player.
-        versionCode = 29
-        versionName = "1.10.11"
+        // 1.10.12: System dark theme is lighter, so it differs from Dark.
+        versionCode = 30
+        versionName = "1.10.12"
     }
 
     signingConfigs {

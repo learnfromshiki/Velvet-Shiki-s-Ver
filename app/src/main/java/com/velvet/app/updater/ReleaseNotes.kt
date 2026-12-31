@@ -16,6 +16,16 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.12",
+            title = "System and Dark look different now",
+            items = listOf(
+                "The System theme uses a lighter purple background when your phone is in dark " +
+                    "mode. The Dark theme stays very dark, so you can see the change when you " +
+                    "switch between them.",
+                "The System card in Settings shows the lighter purple preview.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.11",
             title = "Clearer Home, playlists and theme",
             items = listOf(
