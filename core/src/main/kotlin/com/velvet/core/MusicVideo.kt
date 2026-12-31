@@ -83,6 +83,19 @@ fun pickOfficialMusicVideo(
 private fun hasOfficialVideoWording(lowerTitle: String): Boolean =
     lowerTitle.containsPhrase("official music video") || lowerTitle.containsPhrase("official video")
 
+/**
+ * True when a video's own title names it as the artist's official music video, for example
+ * "Artist - Song (Official Music Video)". Lyric, live, visualiser and unofficial uploads
+ * return false, so video mode can look for the real official video instead.
+ */
+fun isOfficialVideoTitle(title: String): Boolean {
+    val lower = title.lowercase()
+    if (lower.isBlank()) return false
+    if (VARIANT_WORDS.any { lower.contains(it) }) return false
+    if (REJECT_WORDS.any { lower.contains(it) }) return false
+    return hasOfficialVideoWording(lower)
+}
+
 private fun scoreCandidate(
     candidate: VideoCandidate,
     wantTitle: String,

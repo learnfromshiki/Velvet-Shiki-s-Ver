@@ -725,9 +725,9 @@ class MusicService : MediaLibraryService() {
      * [PlayerConnection.EXTRA_VIDEO_MODE] becomes a MergingMediaSource of its audio-only
      * source and a video-only source (fake velvetvideo:// URI, separate cache key).
      * The audio source comes first so the merged item keeps the song's own MediaItem (id,
-     * metadata) for the queue, likes and radio. When the item carries
-     * [PlayerConnection.EXTRA_VIDEO_SOURCE_ID] (the song's official music video), both halves
-     * use that video's streams and the song's own id stays the item's media id.
+     * metadata) for the queue, likes and radio. The audio half always plays the song's own
+     * audio stream; the video half plays [PlayerConnection.EXTRA_VIDEO_SOURCE_ID] (the
+     * song's chosen music video) as a video-only stream, muted by design.
      */
     private class VideoMediaSourceFactory(
         private val audio: MediaSource.Factory,
@@ -757,23 +757,10 @@ class MusicService : MediaLibraryService() {
                 ?: return audio.createMediaSource(mediaItem)
             val sourceId = extras?.getString(PlayerConnection.EXTRA_VIDEO_SOURCE_ID)
                 ?.takeIf { it.isNotBlank() } ?: songId
-            val audioSource = if (sourceId == songId) {
-                audio.createMediaSource(mediaItem)
-            } else {
-                // Official music video: its own audio plays with its video. Stats still count
-                // for the song through requestMetadata.mediaUri; the media id is unchanged.
-                audio.createMediaSource(
-                    mediaItem.buildUpon()
-                        .setUri(sourceId)
-                        .setCustomCacheKey("${PlayerConnection.EXTRA_VIDEO_MODE}_audio:$sourceId")
-                        .setRequestMetadata(
-                            MediaItem.RequestMetadata.Builder()
-                                .setMediaUri(Uri.parse(songId))
-                                .build()
-                        )
-                        .build()
-                )
-            }
+            // The song's own audio always plays, also when the video is the artist's official
+            // music video: the video track is video-only (no sound), so talking, intros or
+            // other sounds inside the music video are never heard, only the music.
+            val audioSource = audio.createMediaSource(mediaItem)
             val videoItem = mediaItem.buildUpon()
                 .setUri("${ResolvingDataSource.VIDEO_SCHEME}://$sourceId")
                 .setCustomCacheKey("${PlayerConnection.EXTRA_VIDEO_MODE}:$sourceId")

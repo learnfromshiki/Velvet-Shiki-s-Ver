@@ -196,6 +196,11 @@ fun PlaylistDetailScreen(
                                 Spacer(Modifier.width(6.dp))
                                 Text("Add songs")
                             }
+                            OutlinedButton(onClick = { viewModel.downloadAll() }) {
+                                Icon(DownloadIcon, contentDescription = null)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Download")
+                            }
                             OutlinedButton(
                                 onClick = { onPlayShuffled(state.items.shuffled()) },
                                 enabled = state.songs.size > 1,

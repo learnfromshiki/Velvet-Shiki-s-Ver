@@ -6,6 +6,7 @@ import com.velvet.core.PlayerResult
 import com.velvet.core.VideoFormat
 import com.velvet.core.YouTube
 import com.velvet.core.YouTubeClient
+import com.velvet.core.isOfficialVideoTitle
 import com.velvet.core.pickAudioFormat
 import com.velvet.core.pickOfficialMusicVideo
 import com.velvet.core.pickVideoFormat
@@ -28,6 +29,8 @@ data class ResolvedVideo(
     val format: VideoFormat,
     val clientName: String? = null,
     val sourceId: String = "",
+    /** The video's own YouTube title, used to tell an official video from a lyric/fan upload. */
+    val title: String? = null,
 )
 
 /**
@@ -67,6 +70,7 @@ class StreamResolver(
         val format: VideoFormat,
         val expiresAtMs: Long,
         val clientName: String?,
+        val title: String? = null,
     )
 
     private data class CachedOfficialVideo(val videoId: String, val checkedAtMs: Long)
@@ -152,7 +156,7 @@ class StreamResolver(
     suspend fun resolveVideo(songId: String): ResolvedVideo {
         val now = System.currentTimeMillis()
         videoCache[songId]?.let { cached ->
-            if (now < cached.expiresAtMs) return ResolvedVideo(cached.format, cached.clientName)
+            if (now < cached.expiresAtMs) return ResolvedVideo(cached.format, cached.clientName, title = cached.title)
             videoCache.remove(songId)
         }
         var sawVideo = false
@@ -166,8 +170,8 @@ class StreamResolver(
             for (format in ordered) {
                 if (probeVideo(format)) {
                     val expiresAt = result.absoluteExpiryMs(now) ?: (now + 5 * 60 * 1000L)
-                    videoCache[songId] = CachedVideo(format, expiresAt, result.clientName)
-                    return ResolvedVideo(format, result.clientName)
+                    videoCache[songId] = CachedVideo(format, expiresAt, result.clientName, result.title)
+                    return ResolvedVideo(format, result.clientName, title = result.title)
                 }
                 rejected = true
                 android.util.Log.w(
@@ -197,14 +201,16 @@ class StreamResolver(
     /**
      * Pick the video to play in Video mode for a song, always the artist's own video.
      *
-     * - A song whose video is already its Official Music Video (OMV) plays as is.
-     * - An art track (still cover) or a fan upload (UGC) is replaced by the artist's official
-     *   video when one is found. An art track may swap to the artist's official video of any
-     *   kind (also a lyric video); a real upload swaps only to an "Official Video".
+     * - A song whose own video title already says "Official Video" or "Official Music
+     *   Video" plays as is.
+     * - Any other own video (art track still cover, lyric video, visualiser, fan upload) is
+     *   replaced by the artist's official video when one is found. An art track may swap to
+     *   the artist's official video of any kind; a real upload swaps only to a title that
+     *   says "Official Video" or "Official Music Video".
      * - Falls back to the song's own video when no official video is found, so nothing that
      *   played before breaks.
-     * Both audio and video then come from the official video. The official-video choice is
-     * cached for a day, so a music video posted later is picked up without an app update.
+     * The official-video choice is cached for a day, so a music video posted later is picked
+     * up without an app update.
      */
     suspend fun resolveMusicVideo(
         songId: String,
@@ -213,7 +219,9 @@ class StreamResolver(
         musicVideoType: String?,
     ): ResolvedVideo {
         val own = resolveVideo(songId)
-        val alreadyOfficial = musicVideoType?.contains("OMV", ignoreCase = true) == true
+        // YouTube Music marks lyric videos and "unofficial video" uploads as OMV too, so the
+        // own video's real title decides: only an "Official Video" stays as it is.
+        val alreadyOfficial = isOfficialVideoTitle(own.title.orEmpty())
         if (alreadyOfficial || title.isBlank() || artist.isBlank()) {
             return own.copy(sourceId = songId)
         }

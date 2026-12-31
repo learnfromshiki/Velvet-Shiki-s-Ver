@@ -656,8 +656,8 @@ private fun VideoPanel(
         }
     }
 
-    // Every music video fills the same 16:9 box and keeps its own aspect ratio by
-    // center-cropping (scaling up), so a 4:3 video is as big as a 16:9 one.
+    // Every music video keeps the same box size and its own aspect ratio, scaled to fit
+    // (letterboxed, never cropped), so the whole frame of the video is always visible.
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
         val boxAspect = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else 16f / 9f
         var textureSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
@@ -665,9 +665,12 @@ private fun VideoPanel(
             val w = textureSize.width
             val h = textureSize.height
             if (w <= 0 || h <= 0 || aspect <= 0f || boxAspect <= 0f) return@LaunchedEffect
-            val scale = if (aspect > boxAspect) aspect / boxAspect else boxAspect / aspect
+            // A TextureView stretches the video to its bounds; scale one axis back down so
+            // the video fits inside the box without cropping any part of it.
+            val scaleX = if (aspect > boxAspect) 1f else aspect / boxAspect
+            val scaleY = if (aspect > boxAspect) boxAspect / aspect else 1f
             val matrix = android.graphics.Matrix()
-            matrix.setScale(scale, scale, w / 2f, h / 2f)
+            matrix.setScale(scaleX, scaleY, w / 2f, h / 2f)
             textureView.setTransform(matrix)
         }
         Box(

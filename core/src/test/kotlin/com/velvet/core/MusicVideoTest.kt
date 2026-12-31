@@ -80,6 +80,17 @@ class MusicVideoTest {
         assertNull(pick("Shape of You", "Ed Sheeran", rows, exclude = "ownarttrack"))
     }
 
+    @Test fun `only an official video title counts as the official video`() {
+        assertTrue(isOfficialVideoTitle("SHEAN - ako ang bagyo (Official Video)"))
+        assertTrue(isOfficialVideoTitle("Dua Lipa - Training Season (Official Music Video)"))
+        assertFalse(isOfficialVideoTitle("Dua Lipa - Training Season (Lyric Video)"))
+        assertFalse(isOfficialVideoTitle("ako ang bagyo (unofficial video)"))
+        assertFalse(isOfficialVideoTitle("Dua Lipa - Training Season (Official Visualiser)"))
+        assertFalse(isOfficialVideoTitle("Dua Lipa - Training Season (Live from the Royal Albert Hall) [Official Performance Video]"))
+        assertFalse(isOfficialVideoTitle("SHEAN - ako ang bagyo (Official Video) [Sped Up]"))
+        assertFalse(isOfficialVideoTitle(""))
+    }
+
     @Test fun `a remix song keeps its own video`() {
         val rows = listOf(
             VideoCandidate("JGwWNGJdvx8", "Ed Sheeran - Shape of You (Official Music Video)", "Ed Sheeran"),
