@@ -16,6 +16,17 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.19",
+            title = "Hear a song before you add it",
+            items = listOf(
+                "In Add to this playlist, tap the artwork of a song to hear a short preview " +
+                    "before you add it.",
+                "The preview plays for 20 seconds and starts near the chorus. Tap the artwork " +
+                    "again to stop it.",
+                "Music that is playing pauses while the preview plays.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.18",
             title = "Search puts the most popular song first",
             items = listOf(

@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.18: Search puts the most popular exact-title song first.
-        versionCode = 36
-        versionName = "1.10.18"
+        // 1.10.19: Short song preview in Add to this playlist.
+        versionCode = 37
+        versionName = "1.10.19"
     }
 
     signingConfigs {
