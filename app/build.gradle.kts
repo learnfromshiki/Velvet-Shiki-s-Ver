@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.19: Short song preview in Add to this playlist.
-        versionCode = 37
-        versionName = "1.10.19"
+        // 1.10.20: Plain no-internet error when a song or video can't play offline.
+        versionCode = 38
+        versionName = "1.10.20"
     }
 
     signingConfigs {

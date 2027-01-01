@@ -16,6 +16,17 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.20",
+            title = "Clear message when you are offline",
+            items = listOf(
+                "If you try to play a video without internet, the app now says: Can't play the " +
+                    "video without internet. Connect and try again.",
+                "If you try to play a song that is not downloaded without internet, the app now " +
+                    "says: Can't play this song without internet. Connect and try again.",
+                "Long technical error text no longer shows on the screen.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.19",
             title = "Hear a song before you add it",
             items = listOf(
