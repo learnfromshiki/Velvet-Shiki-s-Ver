@@ -110,6 +110,14 @@ data class PlaylistSongEntity(
     val addedAtMs: Long,
 )
 
+/** A playlist entry with its song's title and artist, for duplicate checks. */
+data class PlaylistSongEntry(
+    val playlistId: Long,
+    val songId: String,
+    val title: String,
+    val artistName: String,
+)
+
 /** A liked song (A2), keyed by songId; newest like first when listed. */
 @Entity(
     tableName = "likes",
@@ -337,6 +345,24 @@ interface PlaylistDao {
         """
     )
     fun observeSongs(playlistId: Long): Flow<List<SongEntity>>
+
+    @Query(
+        """
+        SELECT s.* FROM playlist_songs ps JOIN songs s ON s.songId = ps.songId
+        WHERE ps.playlistId = :playlistId ORDER BY ps.position ASC
+        """
+    )
+    suspend fun songsInPlaylist(playlistId: Long): List<SongEntity>
+
+    /** Every playlist entry with the song's title and artist (for duplicate checks). */
+    @Query(
+        """
+        SELECT ps.playlistId AS playlistId, ps.songId AS songId,
+               s.title AS title, s.artistName AS artistName
+        FROM playlist_songs ps JOIN songs s ON s.songId = ps.songId
+        """
+    )
+    suspend fun allEntriesWithSong(): List<PlaylistSongEntry>
 
     @Insert
     suspend fun create(playlist: PlaylistEntity): Long

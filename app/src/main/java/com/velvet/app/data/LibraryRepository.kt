@@ -39,6 +39,17 @@ fun SongEntity.toSongItem(): SongItem = SongItem(
 )
 
 /**
+ * Identity of a song inside a playlist: its normalized title and artist. Two rows with the
+ * same identity are the same song, even when YouTube gives them different video ids.
+ * Empty when the title is blank.
+ */
+fun playlistIdentity(title: String, artist: String): String {
+    val t = title.trim().lowercase()
+    if (t.isEmpty()) return ""
+    return "$t|${artist.trim().lowercase()}"
+}
+
+/**
  * A2 local-library operations over Room v2: song cataloguing from catalogue rows, local
  * playlists (create/rename/delete/add/remove/reorder), likes, and artist follows.
  * All writes are local-only and offline-safe; callers upsert songs before referencing them
@@ -108,21 +119,55 @@ class LibraryRepository(private val database: VelvetDatabase) {
         database.playlistDao().setCover(playlistId, coverPath, System.currentTimeMillis())
     }
 
-    /** Catalogue the song, then append it to the playlist (ignored if already present). */
+    /**
+     * Catalogue the song, then append it to the playlist. A song already in the playlist
+     * (same song id, or the same title and artist under another video id) is not added again.
+     */
     suspend fun addToPlaylist(playlistId: Long, item: SongItem) {
         if (item.id.isBlank()) return
         upsertSong(item)
+        val key = playlistIdentity(item.title, item.artist)
+        if (key.isNotEmpty()) {
+            val existing = runCatching {
+                database.playlistDao().allEntriesWithSong()
+            }.getOrDefault(emptyList())
+            val alreadyThere = existing.any {
+                it.playlistId == playlistId &&
+                    (it.songId == item.id || playlistIdentity(it.title, it.artistName) == key)
+            }
+            if (alreadyThere) return
+        }
         val now = System.currentTimeMillis()
         database.playlistDao().addSong(playlistId, item.id, now)
         database.playlistDao().touch(playlistId, now)
     }
 
-    /** Ids of the playlists that already contain [songId]. */
-    suspend fun playlistsContaining(songId: String): Set<Long> =
-        runCatching { database.playlistDao().playlistIdsWithSong(songId).toSet() }.getOrDefault(emptySet())
+    /**
+     * Playlists that already hold this song (same song id, or same title and artist), each
+     * mapped to the song id stored in that playlist.
+     */
+    suspend fun playlistsContaining(song: SongItem): Map<Long, String> = runCatching {
+        val out = LinkedHashMap<Long, String>()
+        database.playlistDao().playlistIdsWithSong(song.id).forEach { out[it] = song.id }
+        val key = playlistIdentity(song.title, song.artist)
+        if (key.isNotEmpty()) {
+            database.playlistDao().allEntriesWithSong()
+                .filter { playlistIdentity(it.title, it.artistName) == key }
+                .forEach { out.putIfAbsent(it.playlistId, it.songId) }
+        }
+        out
+    }.getOrDefault(emptyMap())
 
+    /** Remove the song from the playlist (every row that is the same title and artist too). */
     suspend fun removeFromPlaylist(playlistId: Long, songId: String) {
-        database.playlistDao().removeSong(playlistId, songId)
+        val rows = runCatching { database.playlistDao().songsInPlaylist(playlistId) }
+            .getOrDefault(emptyList())
+        val target = rows.firstOrNull { it.songId == songId }
+        val key = target?.let { playlistIdentity(it.title, it.artistName) }.orEmpty()
+        val ids = rows.filter {
+            it.songId == songId || (key.isNotEmpty() && playlistIdentity(it.title, it.artistName) == key)
+        }.map { it.songId }.ifEmpty { listOf(songId) }
+        ids.forEach { database.playlistDao().removeSong(playlistId, it) }
         database.playlistDao().touch(playlistId, System.currentTimeMillis())
     }
 

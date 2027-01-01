@@ -83,7 +83,7 @@ fun AddToPlaylistDialog(
     val previewThumbs by repo.playlistPreviews.collectAsState(initial = emptyList())
     val likedIds by repo.likedIds.collectAsState(initial = emptyList())
     val isLiked = song.id in likedIds
-    var contained by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var contained by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
     var query by remember { mutableStateOf("") }
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
@@ -91,7 +91,7 @@ fun AddToPlaylistDialog(
     var coverTargetId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(song.id) {
-        contained = repo.playlistsContaining(song.id)
+        contained = repo.playlistsContaining(song)
     }
 
     val coverPicker = rememberLauncherForActivityResult(
@@ -144,7 +144,7 @@ fun AddToPlaylistDialog(
                             val id = runCatching { repo.createPlaylist(name) }.getOrNull()
                             if (id != null) {
                                 repo.addToPlaylist(id, song)
-                                contained = contained + id
+                                contained = contained + (id to song.id)
                                 onAdded("Added to $name")
                             }
                             newName = ""
@@ -243,12 +243,12 @@ fun AddToPlaylistDialog(
                         onClick = {
                             scope.launch {
                                 if (has) {
-                                    repo.removeFromPlaylist(playlist.id, song.id)
+                                    repo.removeFromPlaylist(playlist.id, contained[playlist.id] ?: song.id)
                                     contained = contained - playlist.id
                                     onAdded("Removed from ${playlist.name}")
                                 } else {
                                     repo.addToPlaylist(playlist.id, song)
-                                    contained = contained + playlist.id
+                                    contained = contained + (playlist.id to song.id)
                                     onAdded("Added to ${playlist.name}")
                                 }
                             }

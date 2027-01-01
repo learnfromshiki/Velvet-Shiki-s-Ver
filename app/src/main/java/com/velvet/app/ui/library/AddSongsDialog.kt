@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.velvet.app.data.AppContainer
+import com.velvet.app.data.playlistIdentity
 import com.velvet.app.data.toSongItem
 import com.velvet.app.ui.components.ArtworkImage
 import com.velvet.app.ui.components.screenInsets
@@ -86,6 +87,12 @@ fun AddSongsToPlaylistDialog(
     var searchFailed by remember { mutableStateOf(false) }
     // Suggestions for the Songs tab while the search box is empty.
     val seeds = remember { playlistSongs.filter { it.isPlayableSong }.distinctBy { it.id } }
+    // Songs already in the playlist by title and artist (same song under another id counts too).
+    val existingKeys = remember(existingIds, playlistSongs) {
+        playlistSongs.mapNotNull { song ->
+            playlistIdentity(song.title, song.artist).takeIf { it.isNotEmpty() }
+        }.toSet()
+    }
     var suggestions by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var loadingSuggestions by remember { mutableStateOf(true) }
 
@@ -225,7 +232,9 @@ fun AddSongsToPlaylistDialog(
                         }
                         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
                             items(list, key = { it.id }) { song ->
-                                val added = song.id in existingIds
+                                val added = song.id in existingIds ||
+                                    playlistIdentity(song.title, song.artist)
+                                        .let { it.isNotEmpty() && it in existingKeys }
                                 AddSongRow(
                                     song = song,
                                     added = added,
@@ -287,7 +296,14 @@ private suspend fun suggestForPlaylist(
         }
     }
     val existing = seeds.map { it.id }.toSet()
-    return out.values.filter { it.id !in existing }.take(limit)
+    val existingKeys = seeds.mapNotNull { song ->
+        playlistIdentity(song.title, song.artist).takeIf { it.isNotEmpty() }
+    }.toSet()
+    return out.values.filter { candidate ->
+        candidate.id !in existing &&
+            playlistIdentity(candidate.title, candidate.artist)
+                .let { it.isEmpty() || it !in existingKeys }
+    }.take(limit)
 }
 
 /** One source pill (Songs, Liked Songs, ...). */
