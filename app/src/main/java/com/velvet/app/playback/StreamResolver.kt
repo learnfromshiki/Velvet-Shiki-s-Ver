@@ -142,9 +142,18 @@ class StreamResolver(
     fun resolveStreamBlocking(songId: String): ResolvedStream = try {
         runBlocking { resolve(songId) }
     } catch (e: IOException) {
+        if (isNetworkError(e)) {
+            throw IOException(
+                plainMessage(e, "Couldn't load this song. Check your connection and try again.", OFFLINE_SONG),
+                e,
+            )
+        }
         throw e
     } catch (e: Exception) {
-        throw IOException(e.message ?: "Couldn't load this song. Check your connection and try again.", e)
+        throw IOException(
+            plainMessage(e, "Couldn't load this song. Check your connection and try again.", OFFLINE_SONG),
+            e,
+        )
     }
 
     /**
@@ -193,9 +202,18 @@ class StreamResolver(
     fun resolveVideoBlocking(songId: String): ResolvedVideo = try {
         runBlocking { resolveVideo(songId) }
     } catch (e: IOException) {
+        if (isNetworkError(e)) {
+            throw IOException(
+                plainMessage(e, "Couldn't load the music video. Check your connection and try again.", OFFLINE_VIDEO),
+                e,
+            )
+        }
         throw e
     } catch (e: Exception) {
-        throw IOException(e.message ?: "Couldn't load the music video. Check your connection and try again.", e)
+        throw IOException(
+            plainMessage(e, "Couldn't load the music video. Check your connection and try again.", OFFLINE_VIDEO),
+            e,
+        )
     }
 
     /**
@@ -261,6 +279,38 @@ class StreamResolver(
 
     companion object {
         private const val TAG = "StreamResolver"
+
+        private const val OFFLINE_SONG = "Can't play this song without internet. Connect and try again."
+        private const val OFFLINE_VIDEO = "Can't play the video without internet. Connect and try again."
+
+        /** True when the error chain is a network failure (no internet, host not found, timeout). */
+        fun isNetworkError(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
+            it is java.net.UnknownHostException ||
+                it is java.net.ConnectException ||
+                it is java.net.NoRouteToHostException ||
+                it is java.net.SocketTimeoutException
+        }
+
+        /**
+         * Plain-English text for an error. Network failures get [offline]; our own plain
+         * messages pass through; raw Java error text never reaches the screen.
+         */
+        fun plainMessage(
+            e: Throwable,
+            fallback: String,
+            offline: String = "No internet connection. Check your internet and try again.",
+        ): String {
+            if (isNetworkError(e)) return offline
+            val msg = generateSequence(e) { it.cause }
+                .mapNotNull { it.message }
+                .firstOrNull {
+                    it.contains("available") ||
+                        it.contains("playable") ||
+                        it.contains("Couldn't load") ||
+                        it.contains("no music video")
+                }
+            return msg ?: fallback
+        }
 
         /** Guest personas in the order they are asked; the first working stream wins. */
         private val GUEST_CASCADE = listOf(

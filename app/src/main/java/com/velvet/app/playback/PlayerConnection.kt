@@ -344,7 +344,8 @@ class PlayerConnection {
                     "Couldn't load this song. Tap Play to retry."
                 cause?.message?.contains("available") == true ||
                     cause?.message?.contains("playable") == true ||
-                    cause?.message?.contains("Couldn't load") == true ->
+                    cause?.message?.contains("Couldn't load") == true ||
+                    cause?.message?.contains("without internet") == true ->
                     cause.message
                 else -> "Couldn't load this song. Tap Play to retry."
             }

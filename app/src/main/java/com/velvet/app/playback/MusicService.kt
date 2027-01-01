@@ -603,8 +603,14 @@ class MusicService : MediaLibraryService() {
                 videoRequested = false
                 videoEnabledSongId = null
                 rebuildQueueWithoutVideo()
-                val reason = resolution.exceptionOrNull()?.message
-                    ?.takeIf { it.isNotBlank() }
+                val reason = resolution.exceptionOrNull()
+                    ?.let {
+                        StreamResolver.plainMessage(
+                            it,
+                            "Couldn't load the music video. Check your connection and try again.",
+                            "Can't play the video without internet. Connect and try again.",
+                        )
+                    }
                     ?: "Couldn't load the music video. Check your connection and try again."
                 VideoModeState.setOff(reason)
                 return@launch
