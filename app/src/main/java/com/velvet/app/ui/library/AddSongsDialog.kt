@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,7 +54,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.velvet.app.data.AppContainer
 import com.velvet.app.data.playlistIdentity
 import com.velvet.app.data.toSongItem
+import com.velvet.app.playback.PreviewPlayer
 import com.velvet.app.ui.components.ArtworkImage
+import com.velvet.app.ui.components.PauseIcon
 import com.velvet.app.ui.components.screenInsets
 import com.velvet.app.ui.home.toSongItem
 import com.velvet.core.SongItem
@@ -95,6 +101,12 @@ fun AddSongsToPlaylistDialog(
     }
     var suggestions by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var loadingSuggestions by remember { mutableStateOf(true) }
+    // Short in-place song preview (artwork play button): plays a few seconds, then stops.
+    val context = LocalContext.current
+    val preview = remember { PreviewPlayer(context) }
+    DisposableEffect(Unit) {
+        onDispose { preview.release() }
+    }
 
     LaunchedEffect(Unit) {
         loadingSuggestions = true
@@ -238,6 +250,9 @@ fun AddSongsToPlaylistDialog(
                                 AddSongRow(
                                     song = song,
                                     added = added,
+                                    previewing = preview.previewingId == song.id,
+                                    previewPlaying = preview.previewingId == song.id && preview.isPlaying,
+                                    onPreview = { preview.toggle(song) },
                                     onClick = {
                                         if (added) onRemove(song.id) else onAdd(song)
                                     },
@@ -334,11 +349,14 @@ private fun SourcePill(
     }
 }
 
-/** One song row: artwork, title, artist, plus (not added) or clear (added) button. */
+/** One song row: artwork (tap to preview), title, artist, plus (not added) or clear (added) button. */
 @Composable
 private fun AddSongRow(
     song: SongItem,
     added: Boolean,
+    previewing: Boolean,
+    previewPlaying: Boolean,
+    onPreview: () -> Unit,
     onClick: () -> Unit,
 ) {
     Row(
@@ -348,7 +366,29 @@ private fun AddSongRow(
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        ArtworkImage(song.thumbnailUrl, 52.dp)
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .clickable(onClick = onPreview),
+            contentAlignment = Alignment.Center,
+        ) {
+            ArtworkImage(song.thumbnailUrl, 52.dp)
+            // White play triangle over the artwork; pause icon while this preview plays.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = if (previewing) 0.45f else 0.25f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (previewPlaying) PauseIcon else Icons.Filled.PlayArrow,
+                    contentDescription = if (previewing) "Stop preview" else "Play a short preview",
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
