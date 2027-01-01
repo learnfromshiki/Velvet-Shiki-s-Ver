@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.16: Real official videos, full video frame, music-only audio, download button.
-        versionCode = 34
-        versionName = "1.10.16"
+        // 1.10.17: A song is added to a playlist only once, even under another video id.
+        versionCode = 35
+        versionName = "1.10.17"
     }
 
     signingConfigs {

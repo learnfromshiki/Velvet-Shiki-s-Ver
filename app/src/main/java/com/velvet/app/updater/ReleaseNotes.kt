@@ -16,6 +16,17 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.17",
+            title = "No more duplicate songs in a playlist",
+            items = listOf(
+                "A playlist now keeps one copy of each song. The same song with another " +
+                    "video link can no longer be added twice.",
+                "If a song is already in the playlist, the plus button in Add songs is not " +
+                    "shown for it.",
+                "Removing a song from a playlist now removes every copy of that song.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.16",
             title = "Real videos, full frame, music-only sound",
             items = listOf(
