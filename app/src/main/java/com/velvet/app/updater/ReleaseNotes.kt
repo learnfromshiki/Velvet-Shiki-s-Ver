@@ -16,6 +16,17 @@ object ReleaseNotes {
 
     val entries: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "1.10.18",
+            title = "Search puts the most popular song first",
+            items = listOf(
+                "When you search a song title, the most popular song with that exact title now " +
+                    "comes first in the list. For example, \"pahina\" puts Pahina by Cup of Joe " +
+                    "at the top.",
+                "Songs whose title matches your words exactly now come before songs that only " +
+                    "partly match.",
+            ),
+        ),
+        ReleaseNote(
             version = "1.10.17",
             title = "No more duplicate songs in a playlist",
             items = listOf(

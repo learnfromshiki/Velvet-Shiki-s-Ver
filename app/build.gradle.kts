@@ -24,9 +24,9 @@ android {
         applicationId = "com.velvet.app"
         minSdk = 26
         targetSdk = 35
-        // 1.10.17: A song is added to a playlist only once, even under another video id.
-        versionCode = 35
-        versionName = "1.10.17"
+        // 1.10.18: Search puts the most popular exact-title song first.
+        versionCode = 36
+        versionName = "1.10.18"
     }
 
     signingConfigs {
