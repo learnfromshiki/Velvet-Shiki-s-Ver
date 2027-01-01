@@ -30,43 +30,45 @@ class SongSearch(private val youTube: YouTube) {
         if (compact.isEmpty()) return youTube.search(trimmed)
 
         val first = youTube.search(trimmed)
-        if (hasTitleMatch(first, compact)) return first
-
         var base = first
 
         // 1) Spacing correction from YouTube's own suggestions ("naparabang" -> "na para bang").
-        val suggestions = safeCall { youTube.searchSuggestions(trimmed) }.orEmpty()
-        val correction = pickSpacingCorrection(trimmed, suggestions)
-        if (correction != null) {
-            val corrected = safeCall { youTube.search(correction) }.orEmpty()
-            if (corrected.isNotEmpty()) {
-                base = corrected
-                if (hasTitleMatch(base, compact)) return base
+        // Only when no row has the exact title yet; an exact row stays as it is.
+        if (!hasTitleMatch(first, compact)) {
+            val suggestions = safeCall { youTube.searchSuggestions(trimmed) }.orEmpty()
+            val correction = pickSpacingCorrection(trimmed, suggestions)
+            if (correction != null) {
+                val corrected = safeCall { youTube.search(correction) }.orEmpty()
+                if (corrected.isNotEmpty()) base = corrected
             }
         }
 
-        // 2) Top artist card -> the artist's songs with the matching title.
+        // 2) Top artist card -> the artist's songs with the typed title. The artist card is
+        // YouTube's own popularity pick, so their song goes first even when another artist
+        // already has a same-title row (for example "Pahina" by Cup of Joe).
         val artist = base.firstOrNull { it.isArtistCard }
             ?: first.firstOrNull { it.isArtistCard }
-            ?: return base
-        val artistCompact = compactQuery(artist.title)
-        // Searching for the artist themselves: the artist card is the right answer.
-        if (artistCompact.isNotEmpty() &&
-            (compact == artistCompact || compact.startsWith(artistCompact))
-        ) {
-            return base
+        if (artist != null) {
+            val artistCompact = compactQuery(artist.title)
+            // Searching for the artist themselves: the artist card is the right answer.
+            val isArtistQuery = artistCompact.isNotEmpty() &&
+                (compact == artistCompact || compact.startsWith(artistCompact))
+            val browseId = artist.browseId
+            if (!isArtistQuery && browseId != null) {
+                val artistSongs = safeCall { youTube.browsePage(browseId) }
+                    ?.sections.orEmpty().flatMap { it.items }
+                var matches = pickTitleMatches(artistSongs, compact, emptyList())
+                if (matches.isEmpty()) {
+                    // Last resort: ask with the artist name next to the title.
+                    val extra = safeCall { youTube.search("${artist.title} $trimmed") }.orEmpty()
+                    matches = pickTitleMatches(extra, compact, emptyList())
+                }
+                if (matches.isNotEmpty()) {
+                    base = (matches + base).distinctBy { it.id }
+                }
+            }
         }
-
-        val browseId = artist.browseId ?: return base
-        val artistSongs = safeCall { youTube.browsePage(browseId) }
-            ?.sections.orEmpty().flatMap { it.items }
-        var matches = pickTitleMatches(artistSongs, compact, base)
-        if (matches.isEmpty()) {
-            // Last resort: ask with the artist name next to the title.
-            val extra = safeCall { youTube.search("${artist.title} $trimmed") }.orEmpty()
-            matches = pickTitleMatches(extra, compact, base)
-        }
-        return if (matches.isEmpty()) base else matches + base
+        return rankExactFirst(base, compact)
     }
 
     private val SongItem.isArtistCard: Boolean
@@ -93,6 +95,19 @@ class SongSearch(private val youTube: YouTube) {
         fun hasTitleMatch(items: List<SongItem>, compact: String): Boolean =
             compact.isNotBlank() &&
                 items.any { it.isPlayableSong && compactQuery(it.title) == compact }
+
+        /**
+         * Playable songs whose title is exactly [compact] go first, in the order they came
+         * (YouTube's relevance order, which puts popular songs near the top). All other rows
+         * follow in their original order.
+         */
+        fun rankExactFirst(items: List<SongItem>, compact: String): List<SongItem> {
+            if (compact.isBlank()) return items
+            val (exact, rest) = items.partition {
+                it.isPlayableSong && compactQuery(it.title) == compact
+            }
+            return exact + rest
+        }
 
         /**
          * A YouTube suggestion that is the same letters as [query] with different spacing or

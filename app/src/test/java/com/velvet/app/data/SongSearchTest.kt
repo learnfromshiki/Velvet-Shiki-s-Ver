@@ -59,6 +59,18 @@ class SongSearchTest {
         assertEquals(listOf("1"), picks.map { it.id })
     }
 
+    @Test fun `exact title songs go before the rest and keep their order`() {
+        val items = listOf(
+            song("artist", "Cup of Joe", ItemKind.ARTIST),
+            song("a", "Pahina (feat. Gloc-9 & JP Bacallan)"),
+            song("b", "Pahina"),
+            song("c", "Sa Bawat Pahina"),
+            song("d", "Pahina"),
+        )
+        val ranked = SongSearch.rankExactFirst(items, "pahina")
+        assertEquals(listOf("b", "d", "artist", "a", "c"), ranked.map { it.id })
+    }
+
     @Test fun `non-playable rows are never returned`() {
         val picks = SongSearch.pickTitleMatches(
             listOf(song("1", "Na Para Bang"), song("", "Na Para Bang")),
